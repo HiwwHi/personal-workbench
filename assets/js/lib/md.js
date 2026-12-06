@@ -15,6 +15,7 @@ function safeUrl(u) {
 const PH_L = '\uE000';
 const PH_R = '\uE001';
 const PH_RE = new RegExp(PH_L + '(\\d+)' + PH_R, 'g');
+const PH_TEST = new RegExp(PH_L + '\\d+' + PH_R);     // 不带 g：test 不会推进 lastIndex
 
 /* 强调 / 删除线：链接文字也要过一遍，否则 [**粗链接**](url) 会把 ** 原样吐出来 */
 function emphasis(s) {
@@ -41,7 +42,10 @@ function inline(s) {
     return href ? put('<a href="' + href + '" target="_blank" rel="noreferrer noopener">' + emphasis(a) + '</a>') : a;
   });
   s = emphasis(s);
-  s = s.replace(PH_RE, (m, n) => stash[Number(n)]);
+  // 占位符会嵌套（例如链接文字里有行内代码）：还原一轮后可能还有内层，再还原一轮
+  for (let i = 0; i < 8 && PH_TEST.test(s); i++) {
+    s = s.replace(PH_RE, (m, n) => stash[Number(n)]);
+  }
   return s;
 }
 
