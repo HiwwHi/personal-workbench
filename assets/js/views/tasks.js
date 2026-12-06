@@ -350,14 +350,15 @@ export function mount(root) {
   root.querySelectorAll('[data-pdone]').forEach(b => b.addEventListener('click', async () => {
     const p = store.load().projects.find(x => x.id === b.dataset.pdone);
     if (!p) return;
-    const left = (p.tasks || []).filter(t => !M.isDone(t)).length;
-    if (!left) { toast('这个项目没有未完成的任务', 'warn'); return; }
-    if (!(await confirmBox('全部标记完成', `把《${p.name}》里 ${left} 个未完成任务都标记为完成？`, '全部完成'))) return;
     const d = today();
+    // 周末休息的「每个工作日」任务不算未完成，别把它一起标成今天完成（会污染热力图和周报）
+    const pending = (p.tasks || []).filter(t => !M.isDone(t) && !M.restsOn(t, d));
+    if (!pending.length) { toast('这个项目没有需要完成的任务', 'warn'); return; }
+    if (!(await confirmBox('全部标记完成', `把《${p.name}》里 ${pending.length} 个未完成任务都标记为完成？`, '全部完成'))) return;
     store.update(st => {
       const pr = st.projects.find(x => x.id === p.id);
       (pr.tasks || []).forEach(t => {
-        if (M.isDone(t)) return;
+        if (M.isDone(t) || M.restsOn(t, d)) return;
         t.history = t.history || [];
         if (t.repeat === 'none') { t.done = true; t.doneAt = new Date(d + 'T12:00:00').toISOString(); }
         t.lastDone = d;
