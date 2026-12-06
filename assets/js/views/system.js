@@ -3,7 +3,7 @@ import * as fsa from '../lib/fsa.js';
 import * as skillsView from './skills.js';
 import * as ai from '../lib/aibridge.js';
 import * as autobackup from '../lib/autobackup.js';
-import { esc, toast, modal, confirmBox, download, today } from '../lib/ui.js';
+import { esc, toast, modal, confirmBox, download, today, rerender } from '../lib/ui.js';
 
 export const meta = { key: 'system', title: '系统设置', sub: '外观 · 数据源 · 备份 · 维护信息' };
 
@@ -613,7 +613,7 @@ function wire(root) {
     if (store.settings().themeAuto) store.setSetting('themeAuto', false);   // 手选即取消跟随
     applyTheme(id);
     applyAccent(store.load().settings.accent, id);
-    mount(root);
+    rerender(() => mount(root));
     toast('已切换主题', 'ok');
   }));
 
@@ -622,7 +622,7 @@ function wire(root) {
     store.setSetting('themeAuto', swThemeAuto.checked);
     const tid = applyTheme(effectiveTheme());
     applyAccent(store.load().settings.accent, tid);
-    mount(root);
+    rerender(() => mount(root));
     toast(swThemeAuto.checked ? '已跟随系统深浅色' : '已改为手动选主题', 'ok');
   });
 
@@ -630,7 +630,7 @@ function wire(root) {
     const c = el.dataset.accent;
     store.setSetting('accent', c);
     applyAccent(c, store.load().settings.theme);
-    mount(root);
+    rerender(() => mount(root));
     toast('主色已更新', 'ok');
   }));
 
@@ -638,7 +638,7 @@ function wire(root) {
   if (pick) pick.addEventListener('change', () => {
     store.setSetting('accent', pick.value);
     applyAccent(pick.value, store.load().settings.theme);
-    mount(root);
+    rerender(() => mount(root));
     toast('主色已更新', 'ok');
   });
 
@@ -646,7 +646,7 @@ function wire(root) {
   if (clr) clr.addEventListener('click', () => {
     store.setSetting('accent', '');
     applyAccent('', store.load().settings.theme);
-    mount(root);
+    rerender(() => mount(root));
     toast('已恢复主题原色', 'ok');
   });
 
@@ -670,7 +670,7 @@ function wire(root) {
       } else {
         toast('路径已保存', 'ok');
       }
-      mount(root);
+      rerender(() => mount(root));
     } catch (e) { toast(e.message || '选择失败', 'warn'); }
   }));
 
@@ -898,7 +898,7 @@ function wire(root) {
         store.importAll(text);
         toast('已恢复，页面马上刷新', 'ok');
         m.close();
-        mount(root);
+        rerender(() => mount(root));
       } catch (err) {
         toast('恢复失败：' + ((err && err.message) || err), 'warn');
       }
@@ -924,7 +924,7 @@ function wire(root) {
       });
     });
     toast('已清理缓存', 'ok');
-    mount(root);
+    rerender(() => mount(root));
   });
 
   const bcd = root.querySelector('#btnClearDrafts');
@@ -937,7 +937,7 @@ function wire(root) {
       });
     });
     toast('已清理草稿', 'ok');
-    mount(root);
+    rerender(() => mount(root));
   });
 
   const bi = root.querySelector('#btnImport');

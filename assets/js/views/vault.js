@@ -1,5 +1,5 @@
 import * as store from '../lib/store.js';
-import { esc, uid, modal, toast, confirmBox, copyText, today } from '../lib/ui.js';
+import { esc, uid, modal, toast, confirmBox, copyText, today, rerender } from '../lib/ui.js';
 
 export const meta = { key: 'vault', title: '账号密码', sub: '明文保存在本机，请勿外传备份文件' };
 
@@ -253,18 +253,18 @@ export function mount(root) {
   q.addEventListener('keydown', e => {
     if (e.key !== 'Escape' || !q.value) return;      // Esc 清空搜索，少点一次全选删除
     filter.q = '';
-    mount(root);
+    rerender(() => mount(root));
   });
   q.addEventListener('input', () => { filter.q = q.value; const p = q.selectionStart; mount(root); const n = root.querySelector('#vq'); n.focus(); n.setSelectionRange(p, p); });
   root.querySelectorAll('[data-gchip]').forEach(el => el.addEventListener('click', () => {
     filter.group = el.dataset.gchip;
     store.setSetting('vaultGroup', filter.group);
-    mount(root);
+    rerender(() => mount(root));
   }));
   root.querySelector('#vadd').addEventListener('click', () => editEntry(null, () => mount(root)));
   root.querySelector('#vsort').addEventListener('change', e => {
     store.setSetting('vaultSort', e.target.value);
-    mount(root);
+    rerender(() => mount(root));
   });
 
   async function smartCopy(text, what) {

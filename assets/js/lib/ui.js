@@ -122,6 +122,17 @@ export function modal({ title, body, okText = '确定', onOk, wide = false, canc
   return { el: mask, body: bodyEl, close };
 }
 
+/* 重渲染前记住 #view 的滚动位置，渲染完再还回去。
+   点个主题 / 换排序就跳回页面顶部，在长列表和设置页里特别烦 */
+export function rerender(fn) {
+  const view = () => document.querySelector('#view');
+  const top = (view() || {}).scrollTop || 0;
+  const restore = () => { const v = view(); if (v) v.scrollTop = top; };
+  const r = fn();
+  if (r && typeof r.then === 'function') r.then(() => requestAnimationFrame(restore), () => requestAnimationFrame(restore));
+  else requestAnimationFrame(restore);
+}
+
 export function ring(pct, size = 74, label = '', sub = '') {
   const r = (size - 12) / 2, c = 2 * Math.PI * r;
   const off = c * (1 - Math.max(0, Math.min(1, pct)));

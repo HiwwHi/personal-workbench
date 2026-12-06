@@ -1,6 +1,6 @@
 import * as store from '../lib/store.js';
 import * as M from '../lib/model.js';
-import { esc, dateAdd } from '../lib/ui.js';
+import { esc, dateAdd, rerender } from '../lib/ui.js';
 
 export const meta = { key: 'stats', title: '数据统计', sub: '任务完成 · 项目进度 · 学习打卡' };
 
@@ -116,7 +116,7 @@ export function mount(root) {
 
   root.querySelectorAll('[data-range]').forEach(b => b.addEventListener('click', () => {
     range = Number(b.dataset.range) || 30;
-    mount(root);
+    rerender(() => mount(root));
   }));
   const stPrj = root.querySelector('#stPrj');
   if (stPrj) stPrj.addEventListener('change', () => { onlyPrj = stPrj.value; mount(root); });
