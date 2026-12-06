@@ -281,6 +281,7 @@ export function mount(root) {
           ${prjs.map(p => `<option value="${esc(p.id)}" ${prjFilter === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}
         </select>
         <button class="btn sm ${onlyOver ? 'primary' : ''}" id="btnOver" title="只列出已经过了截止日的任务">只看逾期${overN ? `（${overN}）` : ''}</button>
+        <button class="btn sm danger" id="btnClearDone" title="删除所有项目里「已完成的一次性任务」">清除已完成</button>
       </div>
     </div>
 
@@ -423,6 +424,23 @@ export function mount(root) {
   if (pf) pf.addEventListener('change', () => { prjFilter = pf.value; mount(root); });
   const bo = root.querySelector('#btnOver');
   if (bo) bo.addEventListener('click', () => { onlyOver = !onlyOver; mount(root); });
+
+  // 全项目批量清理：只删「一次性且已完成」的任务，重复任务删掉会丢周期定义
+  const bcd = root.querySelector('#btnClearDone');
+  if (bcd) bcd.addEventListener('click', async () => {
+    const n = M.allTasks().filter(x => x.task.repeat === 'none' && x.task.done).length;
+    if (!n) { toast('没有已完成的一次性任务', 'warn'); return; }
+    if (!(await confirmBox('清除所有已完成任务',
+      `删除所有项目里 ${n} 个已完成的一次性任务？\n\n它们的完成记录也会一起消失（热力图和周报里的对应数字会变）。`,
+      '删除'))) return;
+    store.update(d => {
+      (d.projects || []).forEach(p => {
+        p.tasks = (p.tasks || []).filter(t => !(t.repeat === 'none' && t.done));
+      });
+    });
+    toast(`已清除 ${n} 个任务`, 'ok');
+    mount(root);
+  });
 
   // 点项目卡片上的「逾期 N」= 只看这个项目的逾期任务
   root.querySelectorAll('[data-pover]').forEach(el => el.addEventListener('click', e => {
