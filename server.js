@@ -326,9 +326,15 @@ const server = http.createServer(async (req, res) => {
         ensureRealDir(dest);
         let count = 0;
         const skipped = [];
+        const used = new Set();
         for (const s of payload.skills) {
           try {
-            const dir = path.join(dest, sanitize(s.name || ('skill-' + count)));
+            // 同名会写到同一个目录：兜底去重，别让后一个把前一个覆盖掉
+            const base = sanitize(s.name || ('skill-' + count));
+            let name = base, n = 2;
+            while (used.has(name.toLowerCase())) name = base + '-' + n++;
+            used.add(name.toLowerCase());
+            const dir = path.join(dest, name);
             // 兜底：最终目录必须真在 dest 之下
             const rel = path.relative(dest, dir);
             if (!rel || rel.startsWith('..') || path.isAbsolute(rel)) { skipped.push(String(s && s.name)); continue; }

@@ -793,7 +793,7 @@ function wire(root) {
   const inst = root.querySelector('#btnInstallSkills');
   if (inst) inst.addEventListener('click', async () => {
     try {
-      const skills = store.load().skills.map(s => ({ name: s.name, content: skillsView.toSkillMd(s) }));
+      const skills = uniqueSkillList(store.load().skills).map(it => ({ name: it.name, content: it.content }));
       let r;
       try {
         r = await ai.installCursorUserSkills(skills);
@@ -928,6 +928,19 @@ async function saveDoc(name, content) {
   toast('还没设置中间文件目录，已改为下载', 'warn');
 }
 
+/* 同名 Skill 会写到同一个目录、后一个把前一个覆盖掉：
+   按出现顺序加 -2 / -3，SKILL.md 里的 name 也一起改，免得 Cursor 侧再撞 */
+function uniqueSkillList(list) {
+  const used = new Set();
+  return (list || []).map(s => {
+    const base = slug(s.name) || 'skill';
+    let name = base, n = 2;
+    while (used.has(name.toLowerCase())) name = base + '-' + n++;
+    used.add(name.toLowerCase());
+    return { raw: s, name, content: skillsView.toSkillMd(name === base ? s : Object.assign({}, s, { name })) };
+  });
+}
+
 async function exportCursor() {
   const skills = store.load().skills || [];
   if (!skills.length) { toast('还没有 Skill 可导出', 'warn'); return; }
@@ -936,8 +949,9 @@ async function exportCursor() {
     try { await fsa.pickDir('runtime'); } catch (e) { return; }
   }
   try {
-    for (const s of skills) {
-      await fsa.writeRuntime(`cursor/.cursor/skills/${slug(s.name)}`, 'SKILL.md', skillsView.toSkillMd(s));
+    const list = uniqueSkillList(skills);
+    for (const it of list) {
+      await fsa.writeRuntime(`cursor/.cursor/skills/${it.name}`, 'SKILL.md', it.content);
     }
     await fsa.writeRuntime('cursor/.cursor/rules', 'workbench.mdc', buildCursorRules());
     await fsa.writeRuntime('cursor', 'README.md',
