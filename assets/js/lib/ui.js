@@ -19,6 +19,8 @@ export function toast(msg, type = '', ms = 2200) {
   d.className = 'toast ' + type;
   d.setAttribute('role', 'status');    // 读屏软件会念出来，不用靠看
   d.textContent = msg;
+  // 最多同时留 4 条：连着点几下，提示会一路糊到半个屏幕
+  while (w.children.length >= 4) w.firstElementChild.remove();
   w.appendChild(d);
   requestAnimationFrame(() => d.classList.add('show'));
   setTimeout(() => {
