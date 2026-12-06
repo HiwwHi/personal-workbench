@@ -198,6 +198,8 @@ export function build(kind = 'week') {
 
   out.push('## 还没做完的');
   out.push('');
+  out.push(`> 下面两节是**生成时**的状态（截至 ${today()}），不是报告区间内的。`);
+  out.push('');
   out.push(`### 逾期（${over.length}）`);
   out.push('');
   if (over.length) for (const x of over.slice(0, 20)) out.push(taskLine(x) + ` · 截止 ${x.task.due}`);
