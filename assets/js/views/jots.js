@@ -163,7 +163,7 @@ export function mount(root) {
           <div class="jm">
             <span>${timeAgo(j.createdAt)}</span>
             <button class="btn-ghost sm" data-act="copy">复制</button>
-            <button class="btn-ghost sm" data-act="task" title="复制成一条任务，放到「收件箱」项目里">转任务</button>
+            ${j.archived ? '' : '<button class="btn-ghost sm" data-act="task" title="复制成一条任务，放到「收件箱」项目里">转任务</button>'}
             <button class="btn-ghost sm" data-act="edit">编辑</button>
             ${j.archived ? '' : `<button class="btn-ghost sm" data-act="pin">${j.pinned ? '取消置顶' : '置顶'}</button>`}
             <button class="btn-ghost sm" data-act="arc">${j.archived ? '恢复' : '归档'}</button>
@@ -211,6 +211,8 @@ export function mount(root) {
           break;
         }
         case 'task':
+          // 归档里没有「转任务」：转完只会再归档一次，还可能生成重复任务
+          if (j.archived) break;
           toTask(j, root); break;
         case 'edit':
           editJot(j, root); break;
