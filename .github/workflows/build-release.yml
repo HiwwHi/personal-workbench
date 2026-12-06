@@ -9,6 +9,11 @@ on:
 permissions:
   contents: write
 
+# 同一个 tag 重复触发时不要并行打包：两份 exe 会抢着往同一个 Release 上传
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   windows:
     runs-on: windows-latest
