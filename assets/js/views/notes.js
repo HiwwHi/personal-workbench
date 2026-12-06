@@ -582,6 +582,97 @@ function renderSections() {
   }).join('');
 }
 
+/* ---------- 页内查找 ---------- */
+
+let findText = '';
+let findHits = [];
+let findIdx = -1;
+let findKeyBound = false;
+
+function updateFindLabel() {
+  const el = document.querySelector('#findCount');
+  if (!el) return;
+  el.textContent = findHits.length ? `${findIdx + 1}/${findHits.length}` : '0/0';
+}
+
+function openFindBar() {
+  const bar = document.querySelector('#noteFindBar');
+  if (!bar) return;
+  bar.hidden = false;
+  const input = bar.querySelector('#findInput');
+  if (!input) return;
+  input.focus();
+  input.select();
+  if (input.value) runFind(input.value, false);
+}
+
+function closeFindBar() {
+  const bar = document.querySelector('#noteFindBar');
+  if (bar) bar.hidden = true;
+  findHits = []; findIdx = -1;
+}
+
+/* 在原文里找（不区分大小写），命中位置按字符偏移记录 */
+function runFind(q, jump = true) {
+  findText = String(q || '');
+  findHits = [];
+  if (findText.trim()) {
+    const hay = text.toLowerCase();
+    const needle = findText.toLowerCase();
+    let at = 0;
+    while ((at = hay.indexOf(needle, at)) >= 0) {
+      findHits.push(at);
+      at += Math.max(1, needle.length);
+    }
+  }
+  findIdx = findHits.length ? 0 : -1;
+  if (jump && findHits.length) gotoHit(0); else updateFindLabel();
+}
+
+/* 跳到第 i 个命中：编辑模式选中那一段，阅读模式滚到所在章节 */
+function gotoHit(i) {
+  if (!findHits.length) { updateFindLabel(); return; }
+  findIdx = (i + findHits.length) % findHits.length;
+  const pos = findHits[findIdx];
+  if (mode === 'edit') {
+    const ta = document.querySelector('#mdCode');
+    if (ta) {
+      ta.focus();
+      ta.setSelectionRange(pos, pos + findText.length);
+      const line = text.slice(0, pos).split('\n').length - 1;
+      ta.scrollTop = Math.max(0, (line - 4) * 24);
+    }
+  } else {
+    const line = text.slice(0, pos).split('\n').length - 1;
+    const secs = sections();
+    let sec = null;
+    for (const s of secs) if (s.start <= line) sec = s;
+    if (sec) scrollToHeading(sec.title);
+  }
+  updateFindLabel();
+}
+
+function bindFindKeys() {
+  if (findKeyBound) return;
+  findKeyBound = true;
+  document.addEventListener('keydown', e => {
+    if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 'f') return;
+    if (!document.querySelector('#view .notes-layout')) return;   // 不在笔记页
+    e.preventDefault();
+    openFindBar();
+  });
+}
+
+function findBarHTML() {
+  return `<div class="notes-find" id="noteFindBar" hidden>
+    <input type="text" id="findInput" placeholder="在这篇笔记里查找（回车下一个，Shift+回车上一个）">
+    <span class="hint" id="findCount">0/0</span>
+    <button class="btn sm" id="findPrev">上一个</button>
+    <button class="btn sm" id="findNext">下一个</button>
+    <button class="btn sm" id="findClose">关闭</button>
+  </div>`;
+}
+
 /* 字数与阅读时间：按非空白字符算，中文大约 300 字 / 分钟 */
 function statLine(src) {
   const chars = String(src || '').replace(/\s+/g, '').length;
@@ -600,6 +691,7 @@ function toolbarHTML() {
     <span class="hint" id="noteStat" title="按非空白字符数算，约 300 字 / 分钟">${statLine(text)}</span>
     <span class="grow"></span>
     <button class="btn sm" id="btnOutline">大纲</button>
+    <button class="btn sm" id="btnFind" title="在本文中查找 Ctrl+F">查找</button>
     <button class="btn sm" id="btnExportNote" title="把整篇导出成 md">导出整篇</button>
     <button class="btn sm" id="btnExportAI">导出给 AI</button>
     <button class="btn sm" id="btnOutlineOnly">仅大纲</button>
@@ -692,6 +784,7 @@ function render() {
       <div class="notes-main">
         ${current ? `
           <div class="notes-bar">${toolbarHTML()}</div>
+          ${findBarHTML()}
           <div class="notes-body">
             <div class="notes-split">
               ${outlineOnly === false ? `<div class="outline-pane">
@@ -833,6 +926,9 @@ function sync() {
   if (badge) badge.innerHTML = '<i class="dirty-dot"></i>编辑中 · 有未保存改动';
   const stat = document.querySelector('#noteStat');
   if (stat) stat.textContent = statLine(text);
+  // 内容变了命中的位置也会变：查找框开着就重算一次，但不抢焦点
+  const fbar = document.querySelector('#noteFindBar');
+  if (fbar && !fbar.hidden && findText) runFind(findText, false);
 }
 
 /* 编辑模式下粘贴图片：存到笔记旁边的 assets/，正文插入相对路径 */
@@ -1004,6 +1100,31 @@ function wire() {
   });
   const bo = root.querySelector('#btnOutline');
   if (bo) bo.addEventListener('click', () => { outlineOnly = !outlineOnly; render(); });
+
+  /* ---- 页内查找 ---- */
+  bindFindKeys();
+  const bFind = root.querySelector('#btnFind');
+  if (bFind) bFind.addEventListener('click', openFindBar);
+  const fInput = root.querySelector('#findInput');
+  if (fInput) {
+    fInput.addEventListener('input', () => runFind(fInput.value, true));
+    fInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (findHits.length) gotoHit(findIdx + (e.shiftKey ? -1 : 1));
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        closeFindBar();
+        if (mode === 'edit') { const ta = root.querySelector('#mdCode'); if (ta) ta.focus(); }
+      }
+    });
+  }
+  const fPrev = root.querySelector('#findPrev');
+  if (fPrev) fPrev.addEventListener('click', () => gotoHit(findIdx - 1));
+  const fNext = root.querySelector('#findNext');
+  if (fNext) fNext.addEventListener('click', () => gotoHit(findIdx + 1));
+  const fClose = root.querySelector('#findClose');
+  if (fClose) fClose.addEventListener('click', closeFindBar);
   const bea = root.querySelector('#btnExportAI');
   if (bea) bea.addEventListener('click', () => exportToAI('full'));
   const ben = root.querySelector('#btnExportNote');
