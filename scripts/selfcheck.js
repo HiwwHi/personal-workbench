@@ -73,6 +73,14 @@ function check(name, ok, detail) { results.push({ name, ok: !!ok, detail: detail
     });
     check('未带令牌的写操作被拒', noToken.status === 401);
 
+    // 信任目录外的路径必须被拒，而且报错里不能回传真实绝对路径
+    const outside = await request('POST', '/api/open', {
+      headers: { 'Content-Type': 'application/json', 'X-WB-Token': token },
+      body: JSON.stringify({ app: 'cursor', target: 'C:\\Windows\\System32' })
+    });
+    check('信任目录外的路径被拒', outside.status === 403 || outside.status === 404, 'HTTP ' + outside.status);
+    check('报错不回传绝对路径', outside.body.indexOf('System32') < 0 && outside.body.indexOf('C:') < 0);
+
     const evilHost = await request('GET', '/', { headers: { Host: 'evil.example' } });
     check('非本机 Host 被拒', evilHost.status === 403);
   } finally {
