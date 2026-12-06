@@ -29,6 +29,8 @@ function emphasis(s) {
 function inline(s) {
   const stash = [];
   const put = html => { stash.push(html); return PH_L + (stash.length - 1) + PH_R; };
+  // 反斜杠转义：\* \# \[ 这类要按字面显示，先抽成占位符，别让后面的规则吃掉
+  s = s.replace(/\\([\\`*_{}\[\]()#+\-.!~|>])/g, (m, ch) => put(esc(ch)));
   s = s.replace(/`([^`]+)`/g, (m, c) => put('<code>' + c + '</code>'));
   s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (m, a, u) => {
     const src = safeUrl(u);
