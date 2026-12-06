@@ -7,6 +7,15 @@ on:
     branches: ['**']
   pull_request:
 
+# 同一个分支连着推几次时，只保留最后一次：前面的结果已经没意义了
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # electron 安装包下载很慢，指到工作区里方便缓存
+  ELECTRON_CACHE: ${{ github.workspace }}/.electron-cache
+
 jobs:
   check:
     runs-on: windows-latest
@@ -19,6 +28,12 @@ jobs:
         with:
           node-version: 20
           cache: npm
+
+      - name: Cache electron binary
+        uses: actions/cache@v4
+        with:
+          path: .electron-cache
+          key: electron-${{ hashFiles('package-lock.json') }}
 
       - name: Install dependencies
         run: npm ci
