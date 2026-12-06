@@ -2,7 +2,7 @@ import * as store from './lib/store.js';
 import * as H from './lib/health.js';
 import * as fsa from './lib/fsa.js';
 import * as mdmod from './lib/md.js';
-import { $, esc, modal, toast, download, today } from './lib/ui.js';
+import { $, esc, modal, toast, download, today, closeAllModals } from './lib/ui.js';
 
 import * as home from './views/home.js';
 import * as vault from './views/vault.js';
@@ -36,6 +36,9 @@ let currentKey = null;
 async function route() {
   let key = (location.hash.replace(/^#\//, '') || 'home').split('?')[0];
   if (store.settings().privacy && SENSITIVE.includes(key)) { location.hash = '#/home'; return; }
+  // 切页先关掉所有弹窗：否则「新建项目」这类弹窗会浮在新页面上，
+  // 点保存时还会把旧页面的内容画进新页面的 #view
+  closeAllModals();
   const view = views[key] || home;
   currentKey = key;
 

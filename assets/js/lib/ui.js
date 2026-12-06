@@ -27,6 +27,17 @@ export function toast(msg, type = '', ms = 2200) {
   }, ms);
 }
 
+/* 当前打开的弹窗：路由切换前要统一关掉，否则旧弹窗会浮在新页面上，
+   用户点「保存」时还会把旧页面的内容画进新页面 */
+const openModals = new Set();
+
+export function closeAllModals() {
+  for (const close of [...openModals]) {
+    try { close(); } catch { /* 关不掉也要继续关下一个 */ }
+  }
+  openModals.clear();
+}
+
 export function confirmBox(title, msg, okText = '确定', danger = true) {
   return new Promise(resolve => {
     const prevFocus = document.activeElement;
@@ -47,10 +58,13 @@ export function confirmBox(title, msg, okText = '确定', danger = true) {
     document.addEventListener('keydown', onKey);
     function finish(v) {
       document.removeEventListener('keydown', onKey);
+      openModals.delete(cancelMe);
       mask.remove();
       if (prevFocus && prevFocus.isConnected && prevFocus.focus) prevFocus.focus();
       resolve(v);
     }
+    const cancelMe = () => finish(false);
+    openModals.add(cancelMe);
     $('#modalWrap').appendChild(mask);
   });
 }
@@ -81,10 +95,12 @@ export function modal({ title, body, okText = '确定', onOk, wide = false, canc
     if (closed) return;
     closed = true;
     document.removeEventListener('keydown', onKey);
+    openModals.delete(close);
     mask.remove();
     // 关掉后把焦点还给打开它的那个按钮，键盘用户不用再 Tab 一遍
     if (prevFocus && prevFocus.isConnected && prevFocus.focus) prevFocus.focus();
   };
+  openModals.add(close);
   mask.addEventListener('click', e => {
     if (e.target === mask) close();
     const a = e.target.closest('[data-a]');
