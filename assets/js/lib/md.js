@@ -50,7 +50,21 @@ function inline(s) {
 }
 
 function splitRow(line) {
-  return line.replace(/^\s*\|/, '').replace(/\|\s*$/, '').split('|').map(c => c.trim());
+  let s = String(line).trim();
+  if (s.startsWith('|')) s = s.slice(1);
+  if (s.endsWith('|') && !s.endsWith('\\|')) s = s.slice(0, -1);
+  // 按未转义的 | 切分：\| 是单元格里的竖线，不能当分隔符
+  const out = [];
+  let cur = '', esc = false;
+  for (const ch of s) {
+    if (esc) { cur += ch === '|' ? '|' : '\\' + ch; esc = false; continue; }
+    if (ch === '\\') { esc = true; continue; }
+    if (ch === '|') { out.push(cur.trim()); cur = ''; continue; }
+    cur += ch;
+  }
+  if (esc) cur += '\\';
+  out.push(cur.trim());
+  return out;
 }
 
 function buildTable(head, rows) {
