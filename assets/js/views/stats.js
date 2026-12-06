@@ -5,12 +5,13 @@ import { esc, dateAdd } from '../lib/ui.js';
 export const meta = { key: 'stats', title: '数据统计', sub: '任务完成 · 项目进度 · 学习打卡' };
 
 let range = 30;        // 柱状图统计天数：7 / 30 / 90
+let onlyPrj = '';      // 只看某个项目（空 = 全部）
 
 /* 近 n 天每天完成数：一次扫完历史，避免按天反复全表扫描。
-   offset 用来取「再往前 n 天」，做同比用 */
-function lastNDays(n, offset = 0) {
+   offset 用来取「再往前 n 天」，做同比用；taskList 允许外面先按项目筛过 */
+function lastNDays(n, offset = 0, taskList = null) {
   const counts = {};
-  for (const x of M.allTasks()) {
+  for (const x of (taskList || M.allTasks())) {
     const t = x.task;
     const seen = new Set();
     for (const h of (t.history || [])) {
@@ -30,19 +31,22 @@ function lastNDays(n, offset = 0) {
 
 export function mount(root) {
   const d = store.load();
-  const all = M.allTasks();
+  const prjList = d.projects || [];
+  if (onlyPrj && !prjList.some(p => p.id === onlyPrj)) onlyPrj = '';   // 项目被删了，筛选跟着失效
+  const all = onlyPrj ? M.allTasks().filter(x => x.project.id === onlyPrj) : M.allTasks();
   // 隐私模式下密码 / 随手记的入口都藏了，统计页还把它们「有几条」摆出来就不合适
   const hide = !!store.settings().privacy;
+  const t0 = dateAdd(0);
   const doneN = all.filter(x => M.isDone(x.task)).length;
-  const todoN = M.dueToday().length;
-  const overN = M.overdue().length;
+  const todoN = all.filter(x => !M.isDone(x.task, t0) && !M.restsOn(x.task, t0) && x.task.due && x.task.due <= t0).length;
+  const overN = all.filter(x => x.task.repeat === 'none' && !M.isDone(x.task, t0) && x.task.due && x.task.due < t0).length;
 
-  const days = lastNDays(range);
+  const days = lastNDays(range, 0, all);
   const max = Math.max(1, ...days.map(x => x.n));
   const sumRange = days.reduce((a, b) => a + b.n, 0);
   // 最近 7 天 vs 此前 7 天：只看柱状图看不出「比上个月好还是差」
-  const cur7 = lastNDays(7).reduce((a, b) => a + b.n, 0);
-  const prev7 = lastNDays(7, 7).reduce((a, b) => a + b.n, 0);
+  const cur7 = lastNDays(7, 0, all).reduce((a, b) => a + b.n, 0);
+  const prev7 = lastNDays(7, 7, all).reduce((a, b) => a + b.n, 0);
   const delta = cur7 - prev7;
   const deltaText = delta === 0 ? '（持平）'
     : delta > 0 ? `，比此前 7 天多 <b style="color:var(--green)">${delta}</b> 项`
@@ -55,7 +59,7 @@ export function mount(root) {
     if (study.some(s => (s.checkins || {})[ds])) studyDays++;
   }
 
-  const prjs = (d.projects || []).map(p => ({
+  const prjs = (onlyPrj ? prjList.filter(p => p.id === onlyPrj) : prjList).map(p => ({
     name: p.name,
     pct: M.progress(p),
     total: (p.tasks || []).length,
@@ -63,6 +67,13 @@ export function mount(root) {
   }));
 
   root.innerHTML = `
+    ${prjList.length ? `<div class="row-between mb12 wrap">
+      <select id="stPrj" style="max-width:240px" title="只统计某个项目">
+        <option value="">全部项目</option>
+        ${prjList.map(p => `<option value="${esc(p.id)}" ${onlyPrj === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}
+      </select>
+      <span class="hint">${onlyPrj ? '当前只统计选中的项目（学习打卡不受影响）' : '统计全部项目'}</span>
+    </div>` : ''}
     <div class="grid grid-4 mb12">
       <div class="stat"><div class="stat-num">${all.length}</div><div class="stat-label">任务总数</div></div>
       <div class="stat"><div class="stat-num">${doneN}</div><div class="stat-label">已完成</div></div>
@@ -107,4 +118,6 @@ export function mount(root) {
     range = Number(b.dataset.range) || 30;
     mount(root);
   }));
+  const stPrj = root.querySelector('#stPrj');
+  if (stPrj) stPrj.addEventListener('change', () => { onlyPrj = stPrj.value; mount(root); });
 }
