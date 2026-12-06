@@ -852,13 +852,34 @@ function wire(root) {
       body: `<div class="hint mb12">共 ${files.length} 份，都在「中间文件目录/${esc(autobackup.SUB)}/」。
         恢复会覆盖当前数据，建议先把现在这份导出一遍。</div>
         <div style="max-height:50vh;overflow:auto">
-          ${files.map((n, i) => `<div class="list-item">
-            <div class="grow" style="font-size:12.5px">${esc(n)}</div>
+          ${files.map((n, i) => {
+      const t = backupTime(n);
+      return `<div class="list-item">
+            <div class="grow">
+              <div style="font-size:12.5px">${t ? t.toLocaleString('zh-CN') : esc(n)}</div>
+              <div class="hint">${t ? esc(agoText(t)) + ' · ' : ''}${esc(n)}</div>
+            </div>
+            <button class="btn sm" data-dl="${i}">下载</button>
             <button class="btn sm" data-restore="${i}">恢复这份</button>
-          </div>`).join('')}
+          </div>`;
+    }).join('')}
         </div>`
     });
     m.body.addEventListener('click', async e => {
+      // 先处理「下载」：它不需要覆盖数据，别让它落到恢复分支里
+      const dl = e.target.closest('[data-dl]');
+      if (dl) {
+        const name = files[Number(dl.dataset.dl)];
+        if (!name) return;
+        try {
+          const { text } = await fsa.readRuntime(autobackup.SUB, name);
+          download(name, text, 'application/json;charset=utf-8');
+          toast('已下载这份备份', 'ok');
+        } catch (err) {
+          toast('读取失败：' + ((err && err.message) || err), 'warn');
+        }
+        return;
+      }
       const b = e.target.closest('[data-restore]');
       if (!b) return;
       const name = files[Number(b.dataset.restore)];
@@ -926,6 +947,21 @@ async function saveDoc(name, content) {
   }
   download(name, content, 'text/markdown;charset=utf-8');
   toast('还没设置中间文件目录，已改为下载', 'warn');
+}
+
+/* 备份文件名里带时间戳（工作台自动备份-20261206-201503123.json），解析出来给人看 */
+function backupTime(name) {
+  const m = String(name).match(/(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})(\d{2})(\d{3})/);
+  if (!m) return null;
+  const d = new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6], +m[7]);
+  return Number.isFinite(d.getTime()) ? d : null;
+}
+function agoText(d) {
+  const min = Math.round((Date.now() - d.getTime()) / 60000);
+  if (min < 1) return '刚刚';
+  if (min < 60) return min + ' 分钟前';
+  if (min < 1440) return Math.round(min / 60) + ' 小时前';
+  return Math.round(min / 1440) + ' 天前';
 }
 
 /* 同名 Skill 会写到同一个目录、后一个把前一个覆盖掉：
