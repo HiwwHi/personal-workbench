@@ -2,6 +2,7 @@ import * as store from './lib/store.js';
 import * as H from './lib/health.js';
 import * as fsa from './lib/fsa.js';
 import * as mdmod from './lib/md.js';
+import * as M from './lib/model.js';
 import { $, esc, modal, toast, download, today, closeAllModals } from './lib/ui.js';
 
 import * as home from './views/home.js';
@@ -118,7 +119,16 @@ async function buildIndex() {
   // 隐私模式下敏感页进不去，索引里也不能出现它们的标题
   const hide = !!store.settings().privacy;
   if (!hide) d.vault.forEach(v => items.push({ kind: '密码', title: v.title, path: (v.group || '未分组') + ' · ' + (v.account || ''), go: '#/vault' }));
-  d.projects.forEach(p => (p.tasks || []).forEach(t => items.push({ kind: '任务', title: t.title, path: (p.name || '') + (t.due ? ' · ' + t.due : ''), go: '#/tasks' })));
+  d.projects.forEach(p => {
+    // 项目本身也进索引：搜项目名时不该只搜到它下面的任务
+    const ts = p.tasks || [];
+    items.push({
+      kind: '项目', title: p.name,
+      path: `${ts.filter(t => M.isDone(t)).length}/${ts.length} 完成${p.owner ? ' · ' + p.owner : ''}`,
+      go: '#/tasks'
+    });
+    ts.forEach(t => items.push({ kind: '任务', title: t.title, path: (p.name || '') + (t.due ? ' · ' + t.due : ''), go: '#/tasks' }));
+  });
   d.study.forEach(s => items.push({ kind: '学习', title: s.name, path: s.deadline || '', go: '#/study' }));
   d.skills.forEach(s => items.push({ kind: 'Skill', title: s.name, path: s.description || '', go: '#/skills' }));
   if (!hide) d.jots.forEach(j => items.push({ kind: '随手记', title: String(j.text || '').slice(0, 40), path: (j.tags || []).join(' '), go: '#/jots' }));
