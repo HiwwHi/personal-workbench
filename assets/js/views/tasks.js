@@ -287,9 +287,14 @@ export function mount(root) {
     <div class="grid grid-cards mb12">
       ${prjs.length ? prjs.map(p => {
     const pr = M.progress(p);
+    // 这个项目里已经超过截止日、还没做的（重复任务按周期滚，不算逾期）
+    const pOver = (p.tasks || []).filter(x => x.repeat === 'none' && !x.done && x.due && x.due < t).length;
     return `<div class="card" data-pid="${p.id}" style="padding:13px 14px">
           <div class="row-between">
-            <div class="card-title">${esc(p.name)}</div>
+            <div class="row">
+              <div class="card-title">${esc(p.name)}</div>
+              ${pOver ? `<span class="tag red" data-pover="${p.id}" style="cursor:pointer" title="只看这个项目的逾期任务">逾期 ${pOver}</span>` : ''}
+            </div>
             <span class="row">
               <button class="icon-btn" data-pedit="${p.id}"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button>
               <button class="icon-btn danger" data-pdel="${p.id}"><svg viewBox="0 0 24 24"><path d="M5 7h14M9 7V5h6v2M7 7l1 13h8l1-13"/></svg></button>
@@ -419,8 +424,16 @@ export function mount(root) {
   const bo = root.querySelector('#btnOver');
   if (bo) bo.addEventListener('click', () => { onlyOver = !onlyOver; mount(root); });
 
-  root.querySelectorAll('[data-pedit]').forEach(b => b.addEventListener('click', e => {
-    e.stopPropagation(); editProject(b.dataset.pedit, () => mount(root));
+  // 点项目卡片上的「逾期 N」= 只看这个项目的逾期任务
+  root.querySelectorAll('[data-pover]').forEach(el => el.addEventListener('click', e => {
+    e.stopPropagation();
+    prjFilter = el.dataset.pover;
+    onlyOver = true;
+    tab = 'today';
+    mount(root);
+  }));
+
+  root.querySelectorAll('[data-pedit]').forEach(b => b.addEventListener('click', e => {    e.stopPropagation(); editProject(b.dataset.pedit, () => mount(root));
   }));
   root.querySelectorAll('[data-pdel]').forEach(b => b.addEventListener('click', async e => {
     e.stopPropagation();
