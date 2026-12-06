@@ -871,6 +871,13 @@ function renameCurrent() {
       (async () => {
         try {
           await source.rename(target, storeName);
+          // 草稿是按路径存的：把旧 key 挪到新名字，下次打开还能恢复
+          const ds = draftsOf();
+          if (ds[target.path]) {
+            ds[storeName] = ds[target.path];
+            delete ds[target.path];
+            store.save();
+          }
           await loadFiles();
           const dirOf = target.path.includes('/') ? target.path.slice(0, target.path.lastIndexOf('/') + 1) : '';
           const nf = files.find(f => f.path === dirOf + storeName) || files.find(f => f.name === storeName);
