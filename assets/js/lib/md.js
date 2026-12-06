@@ -59,6 +59,62 @@ function buildTable(head, rows) {
   return '<table><thead><tr>' + th + '</tr></thead><tbody>' + tb + '</tbody></table>';
 }
 
+/* ---------- 列表：按缩进搭嵌套结构 ---------- */
+
+/* 连续收集列表项，记下缩进深度和是有序还是无序 */
+function readListItems(lines, start) {
+  const items = [];
+  let i = start;
+  while (i < lines.length) {
+    const om = lines[i].match(/^(\s*)\d+\.\s+(.*)$/);
+    const um = lines[i].match(/^(\s*)[-*+]\s+(.*)$/);
+    if (!om && !um) break;
+    const indent = String((om || um)[1] || '').replace(/\t/g, '  ').length;
+    let txt = (om || um)[2], checked = null;
+    const t = txt.match(/^\[([ xX])\]\s+(.*)$/);
+    if (t) { checked = t[1].toLowerCase() === 'x'; txt = t[2]; }
+    items.push({ indent, ordered: !!om, txt, checked });
+    i++;
+  }
+  return { items, next: i };
+}
+
+/* 同一层的连续同类项；遇到更深的缩进就递归成子列表，遇到同层换类型就交回上层另开一个 */
+function oneList(items, start) {
+  const base = items[start].indent;
+  const ordered = items[start].ordered;
+  const tag = ordered ? 'ol' : 'ul';
+  let html = '<' + tag + '>';
+  let i = start;
+  while (i < items.length && items[i].indent === base && items[i].ordered === ordered) {
+    const it = items[i];
+    const cb = it.checked === null ? '' : '<input type="checkbox" disabled' + (it.checked ? ' checked' : '') + '> ';
+    let li = '<li' + (it.checked === null ? '' : ' class="task"') + '>' + cb + inline(esc(it.txt));
+    i++;
+    if (i < items.length && items[i].indent > base) {
+      const sub = lists(items, i, items[i].indent);
+      li += sub.html;
+      i = sub.next;
+    }
+    html += li + '</li>';
+  }
+  html += '</' + tag + '>';
+  return { html, next: i };
+}
+
+function lists(items, start = 0, minIndent = null) {
+  // floor：只处理缩进不浅于它的项；比它浅的留给上层继续消费，否则内层会把外层后面的项吃掉
+  const floor = minIndent === null ? items[start].indent : minIndent;
+  let html = '', i = start;
+  while (i < items.length && items[i].indent >= floor) {
+    const r = oneList(items, i);
+    if (r.next <= i) break;            // 防御：一项都没消费就别死循环
+    html += r.html;
+    i = r.next;
+  }
+  return { html, next: i };
+}
+
 const SEP_RE = /^(-{3,}|\*{3,}|_{3,})\s*$/;
 const ROWSEP_RE = /^\s*\|?[\s:|-]+\|[\s:|-]*$/;
 
@@ -94,23 +150,10 @@ export function render(src) {
       out.push(buildTable(head, rows));
       continue;
     }
-    const ordered = /^\s*\d+\.\s+/.test(line);
-    if (/^\s*([-*+])\s+/.test(line) || ordered) {
-      const items = [];
-      while (i < lines.length) {
-        const m = ordered ? lines[i].match(/^\s*\d+\.\s+(.*)$/) : lines[i].match(/^\s*[-*+]\s+(.*)$/);
-        if (!m) break;
-        let txt = m[1], checked = null;
-        const t = txt.match(/^\[([ xX])\]\s+(.*)$/);
-        if (t) { checked = t[1].toLowerCase() === 'x'; txt = t[2]; }
-        items.push({ txt, checked });
-        i++;
-      }
-      const tag = ordered ? 'ol' : 'ul';
-      out.push('<' + tag + '>' + items.map(it => {
-        const cb = it.checked === null ? '' : '<input type="checkbox" disabled' + (it.checked ? ' checked' : '') + '> ';
-        return '<li' + (it.checked === null ? '' : ' class="task"') + '>' + cb + inline(esc(it.txt)) + '</li>';
-      }).join('') + '</' + tag + '>');
+    if (/^\s*([-*+])\s+/.test(line) || /^\s*\d+\.\s+/.test(line)) {
+      const r = readListItems(lines, i);
+      i = r.next;
+      out.push(lists(r.items).html);
       continue;
     }
     if (!line.trim()) { i++; continue; }
