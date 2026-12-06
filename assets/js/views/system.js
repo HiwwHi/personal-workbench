@@ -533,6 +533,7 @@ export async function mount(root) {
         </div>
         <div class="row wrap">
           <button class="btn primary sm" id="btnExport">导出全量 JSON</button>
+          <button class="btn sm" id="btnExportTasks">导出任务清单 CSV</button>
           <button class="btn sm" id="btnImport">从 JSON 恢复</button>
         </div>
         <div class="hint mt12">JSON 里密码是<b>明文</b>的，别丢网盘或发聊天。笔记正文不在里面（它们在你的文件夹里）。</div>
@@ -835,6 +836,28 @@ function wire(root) {
   if (be) be.addEventListener('click', () => {
     download(`工作台备份-${today()}.json`, store.exportAll(), 'application/json;charset=utf-8');
     toast('已导出备份文件', 'ok');
+  });
+
+  // 任务清单导成 CSV：给 Excel / 周会看板用，不含密码
+  const btsv = root.querySelector('#btnExportTasks');
+  if (btsv) btsv.addEventListener('click', () => {
+    const rows = [['项目', '模块', '任务', '截止日', '重复', '优先级', '状态', '对接人']];
+    for (const p of (store.load().projects || [])) {
+      for (const tk of (p.tasks || [])) {
+        const mod = (p.modules || []).find(m => m.id === tk.moduleId);
+        rows.push([
+          p.name || '', mod ? mod.name : '', tk.title || '', tk.due || '',
+          tk.repeat || 'none', tk.priority === 'high' ? '高' : '普通',
+          tk.repeat === 'none' ? (tk.done ? '已完成' : '未完成') : (tk.lastDone ? '已完成' : '未完成'),
+          mod && mod.owner ? mod.owner : ''
+        ]);
+      }
+    }
+    if (rows.length === 1) { toast('还没有任务可导出', 'warn'); return; }
+    const csv = rows.map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(',')).join('\r\n');
+    // BOM 让 Excel 直接按 UTF-8 打开，中文不乱码
+    download(`任务清单-${today()}.csv`, '\ufeff' + csv, 'text/csv;charset=utf-8');
+    toast(`已导出 ${rows.length - 1} 条任务`, 'ok');
   });
 
   const clipSec = root.querySelector('#clipSec');
