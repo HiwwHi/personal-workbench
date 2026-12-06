@@ -111,9 +111,16 @@ function editTask(projectId, taskId, defaultDue, done) {
         prj.tasks = prj.tasks || [];
         const target = taskId ? prj.tasks.find(x => x.id === taskId) : null;
         if (target) {
+          const oldRepeat = target.repeat || 'none';
           Object.assign(target, {
             title: g('title'), moduleId: g('moduleId'), due: g('due'), repeat: g('repeat'), priority: g('priority')
           });
+          // 换了重复方式，另一套状态字段就失效了：不重复看 done，重复看 lastDone。
+          // 只清对不上的那个，history 保留（热力图和周报都靠它）
+          if (oldRepeat !== g('repeat')) {
+            if (g('repeat') === 'none') target.lastDone = null;
+            else { target.done = false; target.doneAt = null; }
+          }
         } else {
           prj.tasks.push({
             id: uid(), title: g('title'), moduleId: g('moduleId'), due: g('due'),
