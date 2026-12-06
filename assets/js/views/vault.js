@@ -14,8 +14,14 @@ function groups() {
 
 function pwdAge(v) {
   if (!v.pwdChangedAt) return null;
-  const days = Math.floor((Date.now() - new Date(v.pwdChangedAt + 'T00:00:00').getTime()) / 86400000);
-  return days;
+  // 老数据是 YYYY-MM-DD，导入的备份里可能是完整 ISO 时间戳：直接拼 'T00:00:00' 会得到 Invalid Date，
+  // 卡片上就会显示「改密于 NaN 天前」
+  const raw = String(v.pwdChangedAt);
+  const t = /^\d{4}-\d{2}-\d{2}$/.test(raw)
+    ? new Date(raw + 'T00:00:00').getTime()
+    : new Date(raw).getTime();
+  if (!Number.isFinite(t)) return null;
+  return Math.max(0, Math.floor((Date.now() - t) / 86400000));
 }
 
 /* 安全检查：只在本地算，不外传。阈值故意保守，只提示明显有问题的 */
