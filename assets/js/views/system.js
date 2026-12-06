@@ -678,7 +678,11 @@ function wire(root) {
     const el = root.querySelector(id);
     if (el) el.addEventListener('change', () => {
       store.setSetting(key, el.checked);
-      if (key === 'privacy') document.body.classList.toggle('privacy-on', el.checked);
+      if (key === 'privacy') {
+        document.body.classList.toggle('privacy-on', el.checked);
+        // 已经弹出的健康提醒要立刻收走，否则打开隐私模式后屏幕上还挂着提醒卡
+        if (el.checked) window.dispatchEvent(new Event('wb:privacy-on'));
+      }
       toast('已保存', 'ok');
     });
   };

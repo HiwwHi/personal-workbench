@@ -195,6 +195,12 @@ export function previewNotice(rule) {
   if (saved) snoozeUntil[rule.id] = saved;
 }
 
+/* 把已经弹出的提醒卡收走：打开隐私模式时屏幕上不该还挂着「起来走动」 */
+export function clearNotices() {
+  const wrap = $('#nudgeWrap');
+  if (wrap) wrap.querySelectorAll('.nudge').forEach(el => el.remove());
+}
+
 export function start() {
   if (running) return;
   running = true;
@@ -202,6 +208,8 @@ export function start() {
     window.addEventListener(ev, onAct, { passive: true }));
   // 关窗口 / 切到后台时补存一次，别让最后几分钟白算
   window.addEventListener('pagehide', () => flushActiveSec(true));
+  // 设置页打开隐私模式时发这个事件，把已经弹出的提醒收掉
+  window.addEventListener('wb:privacy-on', clearNotices);
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') flushActiveSec(true);
   });
