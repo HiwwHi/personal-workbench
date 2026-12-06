@@ -217,8 +217,8 @@ export function mount(root) {
     const q = filter.q.toLowerCase();
     return [v.title, v.account, v.url, v.note, v.group].some(x => (x || '').toLowerCase().includes(q));
   });
-  const stampOf = v => String(v.updatedAt || v.createdAt || '');
-  if (sortBy === 'title') list.sort((a, b) => String(a.title || '').localeCompare(String(b.title || ''), 'zh'));
+  const countOf = g => (g === '全部' ? all.length : all.filter(v => (v.group || '未分组') === g).length);
+  const stampOf = v => String(v.updatedAt || v.createdAt || '');  if (sortBy === 'title') list.sort((a, b) => String(a.title || '').localeCompare(String(b.title || ''), 'zh'));
   else if (sortBy === 'group') {
     list.sort((a, b) => String(a.group || '未分组').localeCompare(String(b.group || '未分组'), 'zh')
       || String(a.title || '').localeCompare(String(b.title || ''), 'zh'));
@@ -228,7 +228,6 @@ export function mount(root) {
     <div class="row-between mb12 wrap">
       <div class="row wrap grow">
         <input type="text" id="vq" placeholder="搜索标题 / 账号 / 地址 / 备注" value="${esc(filter.q)}" style="max-width:280px">
-        <select id="vg" style="max-width:150px">${gps.map(g => `<option ${g === filter.group ? 'selected' : ''}>${esc(g)}</option>`).join('')}</select>
         <select id="vsort" style="max-width:130px" title="排序方式">
           <option value="updated" ${sortBy === 'updated' ? 'selected' : ''}>最近更新</option>
           <option value="title" ${sortBy === 'title' ? 'selected' : ''}>按标题</option>
@@ -239,6 +238,9 @@ export function mount(root) {
         <button class="btn primary" id="vadd"><svg viewBox="0 0 24 24" class="mini"><path d="M12 5v14M5 12h14"/></svg>新增条目</button>
       </div>
     </div>
+    ${all.length ? `<div class="row wrap mb12" style="gap:6px">
+      ${gps.map(g => `<span class="tag ${filter.group === g ? 'blue' : ''}" data-gchip="${esc(g)}" style="cursor:pointer" title="只看「${esc(g)}」">${esc(g)} · ${countOf(g)}</span>`).join('')}
+    </div>` : ''}
     ${all.length ? `<div class="hint mb12">安全检查：${flagTotal
       ? `<b>${chk.weak}</b> 个弱密码 · <b>${chk.dup}</b> 个重复使用 · <b>${chk.old}</b> 个超过 ${OLD_DAYS} 天未改`
       : '没发现明显问题（弱密码 / 重复使用 / 长期未换）'}</div>` : ''}
@@ -254,11 +256,11 @@ export function mount(root) {
     mount(root);
   });
   q.addEventListener('input', () => { filter.q = q.value; const p = q.selectionStart; mount(root); const n = root.querySelector('#vq'); n.focus(); n.setSelectionRange(p, p); });
-  root.querySelector('#vg').addEventListener('change', e => {
-    filter.group = e.target.value;
+  root.querySelectorAll('[data-gchip]').forEach(el => el.addEventListener('click', () => {
+    filter.group = el.dataset.gchip;
     store.setSetting('vaultGroup', filter.group);
     mount(root);
-  });
+  }));
   root.querySelector('#vadd').addEventListener('click', () => editEntry(null, () => mount(root)));
   root.querySelector('#vsort').addEventListener('change', e => {
     store.setSetting('vaultSort', e.target.value);
