@@ -130,9 +130,12 @@ function buildManual() {
 personal-workbench/
 ├─ index.html                 单页外壳（左侧导航 + 顶栏 + #view）
 ├─ server.js                  零依赖静态服务，只监听 127.0.0.1:8733
-├─ start-workbench.vbs        双击主入口：无黑框，起服务 + 托盘图标
+├─ electron/main.js           主进程：起服务 / 开窗口 / 托盘（安装包跑的是这个）
+├─ electron/preload.js        桌面版专属能力（原生选目录）
+├─ start-workbench.vbs        源码方式的双击入口：无黑框，起服务 + 托盘图标
 ├─ start-workbench.bat        兼容入口，转发到 vbs
-├─ tray.ps1                   托盘常驻 + 拉服务 + 右键菜单（含开机自启开关）
+├─ tray.ps1                   源码方式的托盘常驻（含开机自启开关）
+├─ scripts/                   check.js / selfcheck.js / changelog-section.js
 ├─ app.ico                    托盘图标（首次运行自动生成）
 ├─ assets/
 │  ├─ css/main.css            全部样式，配色走 CSS 变量，主题在文件顶部 [data-theme=...]
@@ -160,7 +163,8 @@ localStorage **按 origin 隔离**：\`http://127.0.0.1:8733\` 和别的端口 =
 
 ## 四、启动与停止
 
-- 启动：双击 \`start-workbench.vbs\`（无黑框，托盘出图标）
+- 启动（安装版）：双击「个人工作台」图标，关窗口退到托盘不退出
+- 启动（源码）：双击 \`start-workbench.vbs\`（无黑框，托盘出图标）或 \`npm start\`（Electron）
 - 开机自启：托盘右键 → 勾选「开机自动启动」（往 Windows 启动文件夹写 Workbench-Autostart.vbs）
 - 停止：托盘右键 → 「停止服务并退出」
 - 依赖：Node.js。tray.ps1 依次找项目 \`runtime\\node.exe\`、WorkBuddy 自带 node、系统安装的 node、PATH
@@ -173,6 +177,7 @@ localStorage **按 origin 隔离**：\`http://127.0.0.1:8733\` 和别的端口 =
 | Alt + 1…9 | 直达侧栏第 1~9 项；Alt + 0 是第 10 项 |
 | Ctrl + B / I / H | 笔记编辑：加粗 / 斜体 / 标题 |
 | Ctrl + E / Ctrl + L | 行内代码 / 链接 |
+| Ctrl + F | 笔记页内查找（回车下一个，Shift+回车上一个） |
 | Ctrl + S | 笔记保存到磁盘（只有这个动作会写盘） |
 | Tab / Shift+Tab | 笔记缩进 / 反缩进 |
 
