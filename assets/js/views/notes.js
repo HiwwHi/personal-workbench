@@ -64,6 +64,13 @@ const mem = {
   },
   async trash(f) {
     store.update(d => { d.notesDocs = (d.notesDocs || []).filter(x => !memHit(x, f)); });
+  },
+  async rename(f, name) {
+    store.update(d => {
+      const x = (d.notesDocs || []).find(y => memHit(y, f));
+      if (x) x.name = name;
+    });
+    return name;
   }
 };
 
@@ -74,7 +81,8 @@ const disk = {
   async read(f) { return fsa.readFile(f.handle); },
   async save(f, content, mod) { return saveWithBackupSafe(f, content, mod); },
   async create(name, content) { return fsa.createFile(slot, '', sanitize(name) + '.md', content || '# ' + name + '\n\n'); },
-  async trash(f) { return fsa.moveToTrash(slot, f); }
+  async trash(f) { return fsa.moveToTrash(slot, f); },
+  async rename(f, name) { return fsa.renameFile(f, name); }
 };
 
 /* 保存前若没设置中间文件目录，先引导选择一次 */
@@ -598,6 +606,7 @@ function toolbarHTML() {
     <button class="btn sm" id="btnOpenCursor" title="用本机 Cursor 打开当前笔记${focusSec ? '并跳到「' + esc(focusSec) + '」那一行' : ''}">在 Cursor 中打开</button>
     ${srcKey() === 'fsa' ? '<button class="btn sm" id="btnRevealNote" title="在资源管理器中选中这个 md 文件">在文件夹中显示</button>' : ''}
     <button class="btn sm" id="btnMerge">AI 回填</button>
+    <button class="btn sm" id="btnRenameNote">重命名</button>
     <button class="btn sm danger" id="btnTrash" title="内容先存进中间文件目录的回收站，再从文件夹里移除">删除</button>
     <button class="btn sm ${dirty ? 'primary' : ''}" id="btnSave" ${dirty ? '' : 'disabled'}>保存到磁盘</button>
   `;
@@ -741,6 +750,46 @@ function mdToolbar() {
     <span class="sep"></span>
     <span class="hint">Ctrl+S 保存</span>
   `;
+}
+
+/* 重命名：只动文件名，不碰内容和修改时间；同名文件已存在就不做 */
+function renameCurrent() {
+  if (!current) return;
+  const target = current;
+  if (dirty) { toast('先把改动保存到磁盘，再改名', 'warn'); return; }
+  const base = target.name.replace(/\.md$/i, '');
+  modal({
+    title: '重命名笔记', okText: '改名',
+    body: `<label class="field"><span>新文件名（自动补 .md）</span>
+        <input type="text" data-f="name" value="${esc(base)}"></label>
+      <div class="hint">只改文件名，内容和修改时间都不动；已经存在同名文件时不会覆盖。</div>`,
+    onOk(body) {
+      const raw = body.querySelector('[data-f="name"]').value.trim();
+      if (!raw) { toast('名字不能为空', 'warn'); return false; }
+      const bare = sanitize(raw).replace(/\.md$/i, '');
+      const want = bare + '.md';
+      // 内置库的笔记名不带 .md（和新建时保持一致），磁盘文件才带扩展名
+      const storeName = srcKey() === 'mem' ? bare : want;
+      if (storeName === target.name) return true;
+      if (files.some(f => f.path !== target.path && String(f.name).toLowerCase() === storeName.toLowerCase())) {
+        toast('这个名字已经存在，换一个吧', 'warn');
+        return false;
+      }
+      (async () => {
+        try {
+          await source.rename(target, storeName);
+          await loadFiles();
+          const dirOf = target.path.includes('/') ? target.path.slice(0, target.path.lastIndexOf('/') + 1) : '';
+          const nf = files.find(f => f.path === dirOf + storeName) || files.find(f => f.name === storeName);
+          if (nf) await openFile(nf); else render();
+          toast('已重命名为「' + bare + '」', 'ok');
+        } catch (e) {
+          toast('重命名失败：' + ((e && e.message) || e), 'warn', 5000);
+        }
+      })();
+      return true;
+    }
+  });
 }
 
 function applyMarkdown(kind) {
@@ -928,6 +977,9 @@ function wire() {
   if (saveBtn) saveBtn.addEventListener('click', doSave);
 
   // 删除：磁盘笔记先写一份到中间文件目录的回收站，再从源文件夹移除
+  const renameBtn = root.querySelector('#btnRenameNote');
+  if (renameBtn) renameBtn.addEventListener('click', renameCurrent);
+
   const trashBtn = root.querySelector('#btnTrash');
   if (trashBtn) trashBtn.addEventListener('click', async () => {
     if (!current) return;

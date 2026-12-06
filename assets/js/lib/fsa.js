@@ -306,6 +306,23 @@ export async function blobUrlFor(slot, parentPath, name) {
   } catch { return ''; }
 }
 
+/* 重命名：优先用 FileSystemFileHandle.move（Chromium 支持），
+   不支持时退化成「先写新文件、再删旧文件」，保证内容先落地再动旧文件 */
+export async function renameFile(file, newName) {
+  const dir = file.parent;
+  const exists = await dir.getFileHandle(newName).then(() => true, () => false);
+  if (exists) { const e = new Error('已经有一个同名文件了'); e.code = 'EXISTS'; throw e; }
+  const fh = file.handle;
+  if (typeof fh.move === 'function') {
+    await fh.move(dir, newName);
+    return newName;
+  }
+  const text = await (await fh.getFile()).text();
+  await writeTo(dir, newName, text);
+  await fh.remove();
+  return newName;
+}
+
 export async function createFile(slot, parentPath, name, content) {
   const root = await restoreDir(slot);
   if (!root) throw new Error('笔记文件夹未连接');
