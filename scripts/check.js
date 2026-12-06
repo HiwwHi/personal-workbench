@@ -52,8 +52,29 @@ try {
   try { fs.rmSync(tmp, { recursive: true, force: true }); } catch { /* 删不掉也不影响结果 */ }
 }
 
+/* package.json 基本结构 + 两份文件版本号一致：这类问题等到打包 / 发版才发现最亏 */
+function checkPackage() {
+  let pkg, lock;
+  try { pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')); }
+  catch (e) { console.error('  package.json 解析失败：' + e.message); return false; }
+  const need = ['name', 'version', 'main', 'build', 'scripts'];
+  const missing = need.filter(k => !pkg[k]);
+  if (missing.length) { console.error('  package.json 缺少字段：' + missing.join(', ')); return false; }
+  if (!pkg.scripts.check) { console.error('  package.json 缺少 scripts.check'); return false; }
+  try { lock = JSON.parse(fs.readFileSync(path.join(ROOT, 'package-lock.json'), 'utf8')); }
+  catch { console.error('  package-lock.json 解析失败'); return false; }
+  const lockVer = lock.version || (lock.packages && lock.packages[''] && lock.packages[''].version);
+  if (lockVer !== pkg.version) {
+    console.error(`  package.json(${pkg.version}) 与 package-lock.json(${lockVer}) 版本不一致`);
+    return false;
+  }
+  return true;
+}
+
+if (!checkPackage()) { bad++; console.error('package.json 校验未通过'); }
+
 if (bad) {
   console.error(`\n${bad} 个文件没过语法检查`);
   process.exit(1);
 }
-console.log(`语法检查通过：${front.length} 个前端模块 + ${nodeFiles.length} 个 node 脚本`);
+console.log(`语法检查通过：${front.length} 个前端模块 + ${nodeFiles.length} 个 node 脚本；package.json 结构 / 版本号一致`);
