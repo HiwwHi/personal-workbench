@@ -251,6 +251,8 @@ function boot() {
   // Alt+1..9 直达侧栏前 9 项，Alt+0 打第 10 项（加了「数据统计」之后 9 个位置不够用了）
   document.addEventListener('keydown', e => {
     if (!e.altKey || e.ctrlKey || e.metaKey) return;
+    // 弹窗里正在填表时别跳页：切页会关掉弹窗，输入的内容全丢
+    if (document.querySelector('#modalWrap .modal-mask')) return;
     const n = Number(e.key);
     if (!Number.isInteger(n) || n < 0 || n > 9) return;
     const item = [...document.querySelectorAll('.nav-item')][n === 0 ? 9 : n - 1];
