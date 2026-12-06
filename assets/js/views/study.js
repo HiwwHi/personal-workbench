@@ -116,6 +116,11 @@ export function mount(root) {
     const pr = (s.stages || []).length ? Math.round(done / s.stages.length * 100) : 0;
     const checked = !!(s.checkins || {})[t];
     const totalMin = Object.values(s.checkins || {}).reduce((a, b) => a + (Number(b.minutes) || 0), 0);
+    // 今日投入 vs 每日目标：打卡了但只做了 5 分钟，进度条一眼能看出还差多少
+    const goalMin = Math.max(1, Number(s.goalMin) || 30);
+    const todayMin = checked ? (Number(s.checkins[t].minutes) || 0) : 0;
+    const dayPct = Math.min(100, Math.round(todayMin / goalMin * 100));
+    const over = s.deadline && s.deadline < t;
     return `<div class="card" data-sid="${s.id}">
         <div class="row-between">
           <div class="card-title">${esc(s.name)}</div>
@@ -124,7 +129,9 @@ export function mount(root) {
             <button class="icon-btn danger" data-sdel="${s.id}"><svg viewBox="0 0 24 24"><path d="M5 7h14M9 7V5h6v2M7 7l1 13h8l1-13"/></svg></button>
           </span>
         </div>
-        <div class="hint mb8">${s.deadline ? '目标 ' + esc(s.deadline) + ' · ' + esc(relDate(s.deadline)) + ' · ' : ''}累计 ${totalMin} 分钟</div>
+        <div class="hint mb8">${s.deadline
+        ? `目标 ${esc(s.deadline)} · <span${over ? ' style="color:var(--red)"' : ''}>${esc(relDate(s.deadline))}</span> · `
+        : ''}累计 ${totalMin} 分钟</div>
         <div class="progress"><i style="width:${pr}%"></i></div>
         <div class="hint mt6">阶段完成 ${done}/${(s.stages || []).length}</div>
         <div class="stack mt12">
@@ -135,9 +142,12 @@ export function mount(root) {
             </div>`).join('') || '<div class="hint">还没拆分阶段，点右上角编辑可以添加</div>'}
         </div>
         <div class="row-between mt12">
-          <span class="tag ${checked ? 'green' : ''}">${checked ? '今日已打卡 ' + (s.checkins[t].minutes || 0) + ' 分钟' : '今天还没打卡'}</span>
+          <span class="tag ${checked ? (dayPct >= 100 ? 'green' : '') : ''}">
+            ${checked ? `今日 ${todayMin}/${goalMin} 分钟` : '今天还没打卡'}
+          </span>
           <button class="btn sm ${checked ? '' : 'green'}" data-ci="${s.id}">${checked ? '补记' : '打卡'}</button>
         </div>
+        ${checked ? `<div class="progress mt6" style="height:4px" title="今日 ${todayMin} / 目标 ${goalMin} 分钟"><i style="width:${dayPct}%"></i></div>` : ''}
       </div>`;
   }).join('')}</div>` : '<div class="card"><div class="empty">还没有学习计划</div></div>'}
   `;
