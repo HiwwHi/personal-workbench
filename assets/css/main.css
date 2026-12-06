@@ -953,8 +953,10 @@ section.doc-sec:hover .sec-tools { opacity: 1; }
 .mode-switch.edit button.on { background: var(--amber-soft); color: var(--amber); }
 .dirty-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--amber); }
 
-/* markdown body render */
-.mdview h1, .mdview h2, .mdview h3, .mdview h4 { margin: 22px 0 10px; line-height: 1.4; scroll-margin-top: 20px; }
+/* 搜索命中：随手记里标出关键词 */
+mark { background: var(--amber-soft); color: inherit; border-radius: 2px; padding: 0 1px; }
+
+/* markdown body render */.mdview h1, .mdview h2, .mdview h3, .mdview h4 { margin: 22px 0 10px; line-height: 1.4; scroll-margin-top: 20px; }
 .mdview h1 { font-size: 21px; font-weight: 500; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
 .mdview h2 { font-size: 17px; font-weight: 500; }
 .mdview h3 { font-size: 15px; font-weight: 500; }

@@ -22,15 +22,22 @@ function parseTags(text) {
   return (String(text || '').match(TAG_PARSE_RE) || []).map(t => t.slice(1));
 }
 
-/* 高亮 #标签：先在原文上切分，再逐段转义。
-   反过来（先 esc 再替换）会把 &#39; 里的 #39; 当成标签，正文里的单引号就变样了 */
-function highlightTags(text) {
-  return String(text == null ? '' : text)
-    .split(TAG_SPLIT_RE)
-    .map(part => (TAG_ONLY_RE.test(part)
-      ? `<span class="tag blue">${esc(part)}</span>`
-      : esc(part)))
-    .join('');
+/* 渲染正文：先按标签切分并转义，搜索时把命中的词也标出来。
+   注意不能先转义再替换——实体里的 #39; 会被当成标签（之前踩过） */
+function renderJotText(text) {
+  const kw = String(q || '').trim().toLowerCase();
+  const parts = String(text == null ? '' : text).split(TAG_SPLIT_RE);
+  return parts.map(part => {
+    if (TAG_ONLY_RE.test(part)) return `<span class="tag blue">${esc(part)}</span>`;
+    if (!kw) return esc(part);
+    const low = part.toLowerCase();
+    let out = '', at = 0, i;
+    while ((i = low.indexOf(kw, at)) >= 0) {
+      out += esc(part.slice(at, i)) + '<mark>' + esc(part.slice(i, i + kw.length)) + '</mark>';
+      at = i + kw.length;
+    }
+    return out + esc(part.slice(at));
+  }).join('');
 }
 
 function add(text) {
@@ -159,7 +166,7 @@ export function mount(root) {
       <div class="jot-card" data-id="${j.id}">
         <div class="jt">
           ${j.pinned ? '<span class="tag amber">置顶</span> ' : ''}
-          ${highlightTags(j.text)}
+          ${renderJotText(j.text)}
           <div class="jm">
             <span>${timeAgo(j.createdAt)}</span>
             <button class="btn-ghost sm" data-act="copy">复制</button>
