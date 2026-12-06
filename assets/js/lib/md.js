@@ -16,6 +16,15 @@ const PH_L = '\uE000';
 const PH_R = '\uE001';
 const PH_RE = new RegExp(PH_L + '(\\d+)' + PH_R, 'g');
 
+/* 强调 / 删除线：链接文字也要过一遍，否则 [**粗链接**](url) 会把 ** 原样吐出来 */
+function emphasis(s) {
+  return s
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>')
+    .replace(/__([^_]+)__/g, '<strong>$1</strong>')
+    .replace(/~~([^~]+)~~/g, '<del>$1</del>');
+}
+
 function inline(s) {
   const stash = [];
   const put = html => { stash.push(html); return PH_L + (stash.length - 1) + PH_R; };
@@ -28,12 +37,10 @@ function inline(s) {
   s = s.replace(/\[\[([^\[\]]{1,60})\]\]/g, (m, n) => put('<a href="#" class="wikilink" data-wiki="' + n + '">' + n + '</a>'));
   s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, a, u) => {
     const href = safeUrl(u);
-    return href ? put('<a href="' + href + '" target="_blank" rel="noreferrer noopener">' + a + '</a>') : a;
+    // 链接文字里的 **粗** / *斜* 要按强调渲染（之前整段被存进占位符，星号原样显示）
+    return href ? put('<a href="' + href + '" target="_blank" rel="noreferrer noopener">' + emphasis(a) + '</a>') : a;
   });
-  s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-  s = s.replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>');
-  s = s.replace(/__([^_]+)__/g, '<strong>$1</strong>');
-  s = s.replace(/~~([^~]+)~~/g, '<del>$1</del>');
+  s = emphasis(s);
   s = s.replace(PH_RE, (m, n) => stash[Number(n)]);
   return s;
 }
