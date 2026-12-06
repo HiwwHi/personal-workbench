@@ -168,7 +168,7 @@ export function mount(root) {
           ${j.pinned ? '<span class="tag amber">置顶</span> ' : ''}
           ${renderJotText(j.text)}
           <div class="jm">
-            <span>${timeAgo(j.createdAt)}</span>
+            <span>${timeAgo(j.createdAt)}${j.editedAt ? ' · 改于 ' + timeAgo(j.editedAt) : ''}</span>
             <button class="btn-ghost sm" data-act="copy">复制</button>
             ${j.archived ? '' : '<button class="btn-ghost sm" data-act="task" title="复制成一条任务，放到「收件箱」项目里">转任务</button>'}
             <button class="btn-ghost sm" data-act="edit">编辑</button>
