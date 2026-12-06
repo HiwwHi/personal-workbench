@@ -4,7 +4,7 @@ import * as fsa from '../lib/fsa.js';
 import * as mdmod from '../lib/md.js';
 import * as report from '../lib/report.js';
 import * as health from '../lib/health.js';
-import { esc, today, relDate, ring, modal, toast, download, dateAdd } from '../lib/ui.js';
+import { esc, today, relDate, ring, modal, toast, download, dateAdd, copyText } from '../lib/ui.js';
 
 export const meta = { key: 'home', title: '首页', sub: '' };
 
@@ -228,10 +228,13 @@ function reportModal(kind) {
   const { from, to } = report.rangeOf(kind);
   const md = report.build(kind);
   const name = report.fileName(kind);
-  modal({
+  const m = modal({
     title: `工作台${label} · ${from} ~ ${to}`, wide: true,
     okText: '保存到中间文件目录',
-    body: `<div class="hint mb8">文件名：<code>${esc(name)}</code> · ${md.split('\n').length} 行。保存位置：「中间文件目录/报告/」</div>
+    body: `<div class="row-between mb8 wrap">
+        <div class="hint">文件名：<code>${esc(name)}</code> · ${md.split('\n').length} 行。保存位置：「中间文件目录/报告/」</div>
+        <button class="btn sm" data-copymd="1">复制全文</button>
+      </div>
       <div class="hint mb12">想让它更有内容，先把这段复制给 AI，让它按你的语气改一版再存。</div>
       <div class="mdview" style="max-height:50vh;overflow:auto;border:1px solid var(--border);border-radius:8px;padding:12px">${mdmod.render(md)}</div>`,
     onOk: async () => {
@@ -244,6 +247,10 @@ function reportModal(kind) {
       }
       return true;
     }
+  });
+  m.body.addEventListener('click', e => {
+    if (!e.target.closest('[data-copymd]')) return;
+    copyText(md).then(ok => toast(ok ? '报告全文已复制' : '复制失败', ok ? 'ok' : 'warn'));
   });
 }
 
