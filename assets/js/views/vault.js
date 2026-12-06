@@ -119,8 +119,10 @@ function formHTML(v) {
   `;
 }
 
+let presetGroup = '';       // 在某个分组下点「新增」时，表单默认带上这个分组
+
 function editEntry(id, done) {
-  const v = items().find(x => x.id === id);
+  const v = id ? items().find(x => x.id === id) : (presetGroup ? { group: presetGroup } : null);
   const m = modal({
     title: v ? '编辑条目' : '新增条目',
     body: formHTML(v),
@@ -269,7 +271,12 @@ export function mount(root) {
     store.setSetting('vaultGroup', filter.group);
     rerender(() => mount(root));
   }));
-  root.querySelector('#vadd').addEventListener('click', () => editEntry(null, () => mount(root)));
+  root.querySelector('#vadd').addEventListener('click', () => {
+    // 当前正筛着某个分组时，新增的条目默认归到这一组，省得再手打
+    presetGroup = filter.group && filter.group !== '全部' ? filter.group : '';
+    editEntry(null, () => mount(root));
+    presetGroup = '';
+  });
   root.querySelector('#vsort').addEventListener('change', e => {
     store.setSetting('vaultSort', e.target.value);
     rerender(() => mount(root));
