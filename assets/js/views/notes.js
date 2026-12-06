@@ -263,6 +263,8 @@ async function fillMtimes() {
   // 中途切了槽位或换了页面就别动：render() 会覆盖当前视图
   if (slot !== mySlot) return;
   const view = document.querySelector('#view');
+  // 正在编辑或有未保存内容时不要重渲染：会重建 textarea，光标和选区一起丢
+  if (dirty || (document.activeElement && document.activeElement.id === 'mdCode')) return;
   if (todo.some(f => f.mtime) && view && view.querySelector('.notes-layout')) render();
 }
 
