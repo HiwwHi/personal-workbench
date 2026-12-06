@@ -942,7 +942,9 @@ function wire() {
       draftClear(target.path);
       if (current && current.path === target.path) { current = null; text = ''; mode = 'read'; }
       await loadFiles();
-      render();
+      // 删完别留着空白编辑器：还有笔记就打开第一篇
+      if (files.length) await openFile(files[0]);
+      else render();
       toast(srcKey() === 'fsa' ? `已移到「${rel}」` : '已从内置库删除', 'ok');
     } catch (e) {
       toast('删除失败：' + ((e && e.message) || e), 'warn', 5000);
