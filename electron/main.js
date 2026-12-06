@@ -82,6 +82,13 @@ function openUI() {
 
 /* 记住窗口大小与位置：下次打开在原处，不用每次拖 */
 let stateFile = '';
+// 「已提示过托盘」的标记：只提示一次，别每次都弹
+let trayHintShown = false;
+const trayHintFile = () => path.join(app.getPath('userData'), 'tray-hint-shown');
+function loadTrayHint() {
+  try { trayHintShown = fs.existsSync(trayHintFile()); } catch { trayHintShown = false; }
+}
+
 function loadWinState() {
   try { return JSON.parse(fs.readFileSync(stateFile, 'utf8')); } catch { return null; }
 }
@@ -106,6 +113,7 @@ function visibleOnSomeDisplay(b) {
 
 function createWindow() {
   stateFile = path.join(app.getPath('userData'), 'window-state.json');
+  loadTrayHint();
   const saved = loadWinState();
   // 只有尺寸合理才采用，防止上次是在小屏/异屏留下的怪值
   const useSaved = saved && saved.width >= 960 && saved.height >= 600;
@@ -158,7 +166,19 @@ function createWindow() {
   win.once('ready-to-show', queueSave);
   win.on('resize', queueSave);
   win.on('move', queueSave);
-  win.on('close', saveWinState);
+  win.on('close', () => {
+    saveWinState();
+    // 第一次关窗口时提示一次「还在托盘里跑」，否则用户会以为已经退出
+    if (!trayHintShown) {
+      trayHintShown = true;
+      try { fs.writeFileSync(trayHintFile(), '1'); } catch { /* 记不住就每次都提示，无所谓 */ }
+      try {
+        if (tray && tray.displayBalloon) {
+          tray.displayBalloon({ title: '个人工作台还在运行', content: '窗口已收进托盘。右键托盘图标可以重新打开或退出。' });
+        }
+      } catch { /* 某些系统不支持气泡，忽略 */ }
+    }
+  });
 
   win.on('closed', () => { win = null; });
 }
