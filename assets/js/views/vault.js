@@ -254,8 +254,16 @@ export function mount(root) {
     if (e.key !== 'Escape' || !q.value) return;      // Esc 清空搜索，少点一次全选删除
     filter.q = '';
     rerender(() => mount(root));
+    // 清空后焦点要回搜索框，否则想继续输还得再点一次
+    requestAnimationFrame(() => { const n = document.querySelector('#vq'); if (n) n.focus(); });
   });
-  q.addEventListener('input', () => { filter.q = q.value; const p = q.selectionStart; mount(root); const n = root.querySelector('#vq'); n.focus(); n.setSelectionRange(p, p); });
+  q.addEventListener('input', () => {
+    filter.q = q.value;
+    const p = q.selectionStart;
+    rerender(() => mount(root));
+    const n = root.querySelector('#vq');
+    if (n) { n.focus(); n.setSelectionRange(p, p); }
+  });
   root.querySelectorAll('[data-gchip]').forEach(el => el.addEventListener('click', () => {
     filter.group = el.dataset.gchip;
     store.setSetting('vaultGroup', filter.group);
