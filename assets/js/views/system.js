@@ -304,6 +304,11 @@ export async function mount(root) {
   const dataBytes = (() => { try { return new Blob([JSON.stringify(d)]).size; } catch { return JSON.stringify(d).length; } })();
   const dataKb = Math.max(1, Math.round(dataBytes / 1024));
   const draftN = ['work', 'know'].reduce((a, slot) => a + Object.keys(store.notesSlotUI(slot).drafts || {}).length, 0);
+  // 搜索用的正文缓存 + 文件时间缓存，都是可以从磁盘重建的临时数据
+  const cacheN = ['work', 'know'].reduce((a, slot) => {
+    const ui = ((store.load().notesUI.slots || {})[slot]) || {};
+    return a + Object.keys(ui.textCache || {}).length;
+  }, 0);
 
   /* 桌面版能弹原生选择框，浏览器版只能手填 */
   const desk = fsa.canAskPath();
@@ -559,10 +564,13 @@ export async function mount(root) {
           <div>
             <div class="card-title">本地占用</div>
             <div class="hint mt6">
-              数据约 <b>${dataKb} KB</b>（存在浏览器 localStorage，上限一般 5 MB）· 笔记草稿 <b>${draftN}</b> 篇
+              数据约 <b>${dataKb} KB</b>（存在浏览器 localStorage，上限一般 5 MB）· 笔记草稿 <b>${draftN}</b> 篇 · 正文缓存 <b>${cacheN}</b> 篇
             </div>
           </div>
-          <button class="btn sm" id="btnClearDrafts" ${draftN ? '' : 'disabled'}>清理草稿</button>
+          <span class="row">
+            <button class="btn sm" id="btnClearCache" ${cacheN ? '' : 'disabled'}>清理缓存</button>
+            <button class="btn sm" id="btnClearDrafts" ${draftN ? '' : 'disabled'}>清理草稿</button>
+          </span>
         </div>
       </div>
 
@@ -901,6 +909,22 @@ function wire(root) {
   if (swb) swb.addEventListener('change', () => {
     store.setSetting('autoBackup', swb.checked);
     toast(swb.checked ? '已开启自动备份' : '已关闭自动备份', 'ok');
+  });
+
+  const bcc = root.querySelector('#btnClearCache');
+  if (bcc) bcc.addEventListener('click', async () => {
+    if (!(await confirmBox('清理本地缓存',
+      '会清掉「正文缓存」和「文件修改时间缓存」。这两样都能从磁盘重新读出来，不会影响已保存的笔记和数据，\n只是清完之后搜索暂时搜不到没打开过的正文。', '清理'))) return;
+    store.update(dd => {
+      ['work', 'know'].forEach(slot => {
+        const ui = (dd.notesUI.slots || {})[slot];
+        if (!ui) return;
+        ui.textCache = {};
+        ui.mtimes = {};
+      });
+    });
+    toast('已清理缓存', 'ok');
+    mount(root);
   });
 
   const bcd = root.querySelector('#btnClearDrafts');
