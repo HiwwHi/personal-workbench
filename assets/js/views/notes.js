@@ -17,6 +17,7 @@ let dirty = false;
 let query = '';
 let focusSec = null;
 let outlineOnly = false;
+let outlineDepth = 3;      // 大纲显示到几级标题：3 = 全部，2 = 只看一二级
 let saveKeyBound = false;
 // 侧栏排序：time = 最近修改（默认），name = 按名字。存在设置里，跨会话记住
 let sortMode = 'time';
@@ -821,8 +822,8 @@ function render() {
           <div class="notes-body">
             <div class="notes-split">
               ${outlineOnly === false ? `<div class="outline-pane">
-                <div class="hint mb8">章节大纲</div>
-                ${sections().filter(s => s.level >= 1 && s.level <= 3).map(s => `
+                <div class="row-between mb8"><span class="hint">章节大纲</span><span class="hint" id="btnDepth" style="cursor:pointer">${outlineDepth === 3 ? '只看一/二级' : '显示全部'}</span></div>
+                ${sections().filter(s => s.level >= 1 && s.level <= outlineDepth).map(s => `
                   <div class="out-line l${s.level} ${focusSec === s.title ? 'on' : ''}" data-goto="${esc(s.title)}"><span class="out-t">${esc(s.title)}</span><span class="out-n">${s.lines.join('').replace(/\s/g, '').length}</span></div>`).join('')}
               </div>` : ''}
               <div class="editor-pane">
@@ -1145,6 +1146,13 @@ function wire() {
   });
   const bo = root.querySelector('#btnOutline');
   if (bo) bo.addEventListener('click', () => { outlineOnly = !outlineOnly; render(); });
+
+  // 长文档三级大纲太密：一/二级和全部之间切换
+  const bDepth = root.querySelector('#btnDepth');
+  if (bDepth) bDepth.addEventListener('click', () => {
+    outlineDepth = outlineDepth === 3 ? 2 : 3;
+    render();
+  });
 
   /* ---- 页内查找 ---- */
   bindFindKeys();
