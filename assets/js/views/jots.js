@@ -1,5 +1,5 @@
 import * as store from '../lib/store.js';
-import { esc, uid, modal, toast, confirmBox, copyText, today } from '../lib/ui.js';
+import { esc, uid, modal, toast, confirmBox, copyText, today, download } from '../lib/ui.js';
 
 const INBOX = '收件箱';
 
@@ -28,7 +28,7 @@ function renderJotText(text) {
   const kw = String(q || '').trim().toLowerCase();
   const parts = String(text == null ? '' : text).split(TAG_SPLIT_RE);
   return parts.map(part => {
-    if (TAG_ONLY_RE.test(part)) return `<span class="tag blue">${esc(part)}</span>`;
+    if (TAG_ONLY_RE.test(part)) return `<span class="tag blue" data-tagfilter="${esc(part)}" style="cursor:pointer" title="只看这个标签">${esc(part)}</span>`;
     if (!kw) return esc(part);
     const low = part.toLowerCase();
     let out = '', at = 0, i;
@@ -153,6 +153,7 @@ export function mount(root) {
       <div class="row">
         <button class="btn sm" id="jtoggle">${showArchived ? '回到记录' : '查看归档（' + jots().filter(j => j.archived).length + '）'}</button>
         ${showArchived && jots().filter(j => j.archived).length ? '<button class="btn sm" id="jclear">清空归档</button>' : ''}
+        <button class="btn sm" id="jexport" title="导出为 Markdown">导出</button>
       </div>
     </div>
 
@@ -192,6 +193,37 @@ export function mount(root) {
   const jq = root.querySelector('#jq');
   jq.addEventListener('input', () => { q = jq.value; mount(root); const n = root.querySelector('#jq'); n.focus(); n.setSelectionRange(q.length, q.length); });
   root.querySelector('#jtoggle').addEventListener('click', () => { showArchived = !showArchived; mount(root); });
+
+  // 点标签 = 把搜索框设成这个标签
+  root.querySelectorAll('[data-tagfilter]').forEach(el => el.addEventListener('click', e => {
+    e.stopPropagation();
+    q = el.dataset.tagfilter;
+    mount(root);
+  }));
+
+  // 导出成 Markdown：按日期分组，找回记录 / 贴给 AI 都方便
+  const jexp = root.querySelector('#jexport');
+  if (jexp) jexp.addEventListener('click', () => {
+    const list = jots().filter(j => showArchived ? j.archived : !j.archived);
+    if (!list.length) { toast('没有可导出的记录', 'warn'); return; }
+    const byDay = new Map();
+    for (const j of list) {
+      const day = String(j.createdAt || '').slice(0, 10) || '未知日期';
+      if (!byDay.has(day)) byDay.set(day, []);
+      byDay.get(day).push(j);
+    }
+    const lines = [`# 随手记导出（${today()}）`, ''];
+    for (const day of [...byDay.keys()].sort().reverse()) {
+      lines.push('## ' + day, '');
+      for (const j of byDay.get(day)) {
+        const text = String(j.text || '').replace(/\n/g, '\n  ');
+        lines.push('- ' + text + (j.tags && j.tags.length ? `  \`${j.tags.join(' ')}\`` : ''));
+      }
+      lines.push('');
+    }
+    download(`随手记-${today()}.md`, lines.join('\n'), 'text/markdown;charset=utf-8');
+    toast(`已导出 ${list.length} 条`, 'ok');
+  });
 
   const jclear = root.querySelector('#jclear');
   if (jclear) jclear.addEventListener('click', async () => {
