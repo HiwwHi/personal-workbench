@@ -32,6 +32,8 @@ function lastNDays(n, offset = 0, taskList = null) {
 export function mount(root) {
   const d = store.load();
   const prjList = d.projects || [];
+  // 记住上次选的项目：切页回来 / 刷新后还在
+  if (!onlyPrj) onlyPrj = store.settings().statsPrj || '';
   if (onlyPrj && !prjList.some(p => p.id === onlyPrj)) onlyPrj = '';   // 项目被删了，筛选跟着失效
   const all = onlyPrj ? M.allTasks().filter(x => x.project.id === onlyPrj) : M.allTasks();
   // 隐私模式下密码 / 随手记的入口都藏了，统计页还把它们「有几条」摆出来就不合适
@@ -119,5 +121,9 @@ export function mount(root) {
     rerender(() => mount(root));
   }));
   const stPrj = root.querySelector('#stPrj');
-  if (stPrj) stPrj.addEventListener('change', () => { onlyPrj = stPrj.value; mount(root); });
+  if (stPrj) stPrj.addEventListener('change', () => {
+    onlyPrj = stPrj.value;
+    store.setSetting('statsPrj', onlyPrj);
+    mount(root);
+  });
 }
