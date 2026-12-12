@@ -292,10 +292,12 @@ export function mount(root) {
     const pr = M.progress(p);
     // 这个项目里已经超过截止日、还没做的（重复任务按周期滚，不算逾期）
     const pOver = (p.tasks || []).filter(x => x.repeat === 'none' && !x.done && x.due && x.due < t).length;
+    const pDue = (p.tasks || []).filter(x => x.repeat === 'none' && !x.done && x.due === t).length;
     return `<div class="card" data-pid="${p.id}" style="padding:13px 14px">
           <div class="row-between">
             <div class="row">
               <div class="card-title">${esc(p.name)}</div>
+              ${pDue ? `<span class="tag blue">今日 ${pDue}</span>` : ''}
               ${pOver ? `<span class="tag red" data-pover="${p.id}" style="cursor:pointer" title="只看这个项目的逾期任务">逾期 ${pOver}</span>` : ''}
             </div>
             <span class="row">
