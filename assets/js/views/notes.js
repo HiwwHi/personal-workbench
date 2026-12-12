@@ -571,15 +571,29 @@ function newNote() {
   }).close;
 }
 
+/* 渲染一节；顺带把任务列表的 checkbox 标上它在原文里的行号，
+   阅读模式可以直接勾选（写回 text，标成未保存） */
+function renderSecBody(s) {
+  let html = mdmod.render(s.lines.join('\n'));
+  const taskLines = [];
+  s.lines.forEach((ln, k) => { if (/^\s*[-*+]\s+\[[ xX]\]\s/.test(ln)) taskLines.push(s.start + k); });
+  let n = 0;
+  html = html.replace(/<input type="checkbox" disabled( checked)?>/g, (m, ck) => {
+    const line = taskLines[n++];
+    return line === undefined ? m : `<input type="checkbox"${ck ? ' checked' : ''} data-task-line="${line}">`;
+  });
+  return html;
+}
+
 function renderSections() {
   return sections().map((s, i) => {
-    if (s.level === 0) return `<section class="doc-sec" data-title="${esc(s.title)}">${mdmod.render(s.lines.join('\n'))}</section>`;
+    const body = renderSecBody(s);
+    if (s.level === 0) return `<section class="doc-sec" data-title="${esc(s.title)}">${body}</section>`;
     const tools = `<span class="sec-tools">
         <button class="btn sm" data-chap="${i}">导出此章</button>
         <button class="btn sm" data-rec="${i}">标为常用</button>
       </span>`;
-    const inner = mdmod.render(s.lines.join('\n'));
-    return `<section class="doc-sec" data-title="${esc(s.title)}">${tools}${inner}</section>`;
+    return `<section class="doc-sec" data-title="${esc(s.title)}">${tools}${body}</section>`;
   }).join('');
 }
 
@@ -1206,6 +1220,25 @@ function wire() {
       if (k === 's') { e.preventDefault(); doSave(); }
     });
   }
+
+  // 阅读模式直接勾选任务：把那一行的 [ ] / [x] 改掉，标成未保存
+  root.addEventListener('change', e => {
+    const cb = e.target && e.target.closest ? e.target.closest('input[data-task-line]') : null;
+    if (!cb) return;
+    const line = Number(cb.dataset.taskLine);
+    const lines = text.split('\n');
+    if (!/^\s*[-*+]\s+\[[ xX]\]\s/.test(lines[line] || '')) return;
+    lines[line] = lines[line].replace(/\[[ xX]\]/, cb.checked ? '[x]' : '[ ]');
+    text = lines.join('\n');
+    dirty = true;
+    const ta = document.querySelector('#mdCode');
+    if (ta) ta.value = text;                 // 切到编辑模式时看到的是改过的版本
+    const sv = document.querySelector('#btnSave');
+    if (sv) { sv.disabled = false; sv.classList.add('primary'); }
+    const stat = document.querySelector('#noteStat');
+    if (stat) stat.textContent = statLine(text);
+    toast(cb.checked ? '已勾选，记得保存到磁盘' : '已取消勾选，记得保存到磁盘');
+  });
 
   root.querySelectorAll('[data-chap]').forEach(b => b.addEventListener('click', e => {
     e.stopPropagation();
