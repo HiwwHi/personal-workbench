@@ -72,6 +72,20 @@ function checkPackage() {
 }
 
 if (!checkPackage()) { bad++; console.error('package.json 校验未通过'); }
+/* workflows 至少要有 name / on / jobs，缺一个 GitHub 会静默忽略整个文件 */
+function checkWorkflows() {
+  const dir = path.join(ROOT, '.github', 'workflows');
+  if (!fs.existsSync(dir)) return true;
+  let ok = true;
+  for (const f of fs.readdirSync(dir).filter(n => /\.ya?ml$/i.test(n))) {
+    const text = fs.readFileSync(path.join(dir, f), 'utf8');
+    const missing = ['name', 'on', 'jobs'].filter(k => !new RegExp('^' + k + ':', 'm').test(text));
+    if (missing.length) { console.error('  workflows/' + f + ' 缺少：' + missing.join(', ')); ok = false; }
+  }
+  return ok;
+}
+if (!checkWorkflows()) { bad++; console.error('workflow 校验未通过'); }
+
 
 if (bad) {
   console.error(`\n${bad} 个文件没过语法检查`);
