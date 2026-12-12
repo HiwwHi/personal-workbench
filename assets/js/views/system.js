@@ -3,7 +3,7 @@ import * as fsa from '../lib/fsa.js';
 import * as skillsView from './skills.js';
 import * as ai from '../lib/aibridge.js';
 import * as autobackup from '../lib/autobackup.js';
-import { esc, toast, modal, confirmBox, download, today, rerender } from '../lib/ui.js';
+import { esc, toast, modal, confirmBox, download, today, rerender, copyText } from '../lib/ui.js';
 
 export const meta = { key: 'system', title: '系统设置', sub: '外观 · 数据源 · 备份 · 维护信息' };
 
@@ -582,7 +582,7 @@ export async function mount(root) {
       </div>
 
       <div class="card">
-        <div class="card-head"><div class="card-title">系统信息</div><span class="hint">让我帮你改的时候，发这份就够</span></div>
+        <div class="card-head"><div class="card-title">系统信息</div><span class="row"><span class="hint">让我帮你改的时候，发这份就够</span><button class="btn sm" id="btnCopyInfo">复制</button></span></div>
         <div class="kv"><span class="k">版本</span><span class="v">${VER ? 'v' + esc(VER) : '（未知）'}</span></div>
         <div class="kv"><span class="k">运行方式</span><span class="v">本地服务 ${esc(location.origin)}（只监听本机）</span></div>
         <div class="kv"><span class="k">技术栈</span><span class="v">原生 ES module + CSS 变量，无框架、无构建</span></div>
@@ -960,6 +960,17 @@ function wire(root) {
     });
     toast('已清理缓存', 'ok');
     rerender(() => mount(root));
+  });
+
+  const bci = root.querySelector('#btnCopyInfo');
+  if (bci) bci.addEventListener('click', async () => {
+    const rows = [...root.querySelectorAll('.kv')].map(el => {
+      const k = (el.querySelector('.k') || {}).textContent || '';
+      const v = (el.querySelector('.v') || {}).textContent || '';
+      return k + '：' + v;
+    });
+    const ok = await copyText('个人工作台排障信息\n' + rows.join('\n'));
+    toast(ok ? '系统信息已复制' : '复制失败', ok ? 'ok' : 'warn');
   });
 
   const bcd = root.querySelector('#btnClearDrafts');
