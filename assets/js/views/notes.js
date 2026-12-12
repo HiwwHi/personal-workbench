@@ -1087,6 +1087,11 @@ function wire() {
   if (trashBtn) trashBtn.addEventListener('click', async () => {
     if (!current) return;
     const target = current;
+    if (dirty && current.path === target.path) {
+      // 有没保存的改动时直接删，等于连草稿一起丢掉
+      toast('这篇有未保存的改动，先保存或放弃修改再删除', 'warn');
+      return;
+    }
     if (!(await confirmBox('删除笔记',
       `把《${target.name}》移到「回收站」？\n\n内容会先复制一份到中间文件目录，再从原来的文件夹里移除，事后能找回来。`,
       '移到回收站'))) return;
