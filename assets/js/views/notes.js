@@ -18,6 +18,8 @@ let query = '';
 let focusSec = null;
 let outlineOnly = false;
 let saveKeyBound = false;
+// 侧栏排序：time = 最近修改（默认），name = 按名字。存在设置里，跨会话记住
+let sortMode = 'time';
 
 const srcKey = () => (source ? source.key : '');
 
@@ -776,6 +778,7 @@ function render() {
       const ra = rank(a.path), rb = rank(b.path);
       if (ra !== rb) return ra - rb;
       if (ra !== 2) return 0;
+      if (sortMode === 'name') return a.path.localeCompare(b.path, 'zh');
       const d = (b.mtime || 0) - (a.mtime || 0);
       return d !== 0 ? d : a.path.localeCompare(b.path, 'zh');
     });
@@ -796,6 +799,7 @@ function render() {
           <div class="row mt6">
             <button class="btn sm" id="btnNew">+ 新建笔记</button>
             <button class="btn sm" id="btnRefresh">刷新</button>
+            <button class="btn sm" id="btnSortMode" title="切换排序方式">${sortMode === 'name' ? '按名称' : '按时间'}</button>
           </div>
           ${srcKey() !== 'fsa' ? `<div class="hint mt6">现在是<b>${srcKey() === 'mem' ? '内置' : '未连接'}</b>模式${fsa.supported() ? '' : '（当前浏览器不支持文件夹直连，请用 Chrome / Edge）'}</div>
             ${fsa.supported() ? '<button class="btn sm primary mt6" id="btnPickReal">连接本地文件夹</button>' : '<button class="btn sm mt6" id="btnUseMem">改用内置笔记库</button>'}` : ''}
@@ -1274,6 +1278,7 @@ function wire() {
 
 export async function mount() {
   slot = store.settings().notesSlot || 'work';
+  sortMode = store.settings().notesSort === 'name' ? 'name' : 'time';
   await initSource(true);
   if (!source) { render(); return; }
   await loadFiles();
