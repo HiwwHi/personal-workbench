@@ -219,6 +219,7 @@ export function mount(root) {
     const q = filter.q.toLowerCase();
     return [v.title, v.account, v.url, v.note, v.group].some(x => (x || '').toLowerCase().includes(q));
   });
+  const newest = all.map(v => String(v.updatedAt || v.createdAt || '')).filter(Boolean).sort().pop() || '';
   const countOf = g => (g === '全部' ? all.length : all.filter(v => (v.group || '未分组') === g).length);
   const stampOf = v => String(v.updatedAt || v.createdAt || '');  if (sortBy === 'title') list.sort((a, b) => String(a.title || '').localeCompare(String(b.title || ''), 'zh'));
   else if (sortBy === 'group') {
@@ -242,6 +243,7 @@ export function mount(root) {
     </div>
     ${all.length ? `<div class="row wrap mb12" style="gap:6px">
       ${gps.map(g => `<span class="tag ${filter.group === g ? 'blue' : ''}" data-gchip="${esc(g)}" style="cursor:pointer" title="只看「${esc(g)}」">${esc(g)} · ${countOf(g)}</span>`).join('')}
+      <span class="hint" style="align-self:center">共 ${all.length} 条 · 最近更新 ${esc(newest || '—')}</span>
     </div>` : ''}
     ${all.length ? `<div class="hint mb12">安全检查：${flagTotal
       ? `<b>${chk.weak}</b> 个弱密码 · <b>${chk.dup}</b> 个重复使用 · <b>${chk.old}</b> 个超过 ${OLD_DAYS} 天未改`
