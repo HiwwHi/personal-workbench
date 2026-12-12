@@ -123,7 +123,7 @@ export function mount(root) {
     const over = s.deadline && s.deadline < t;
     return `<div class="card" data-sid="${s.id}">
         <div class="row-between">
-          <div class="card-title">${esc(s.name)}</div>
+          <div class="card-title">${esc(s.name)}${(s.stages || []).length && done === s.stages.length ? ' <span class="tag green">阶段全部完成</span>' : ''}</div>
           <span class="row">
             <button class="icon-btn" data-sedit="${s.id}"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button>
             <button class="icon-btn danger" data-sdel="${s.id}"><svg viewBox="0 0 24 24"><path d="M5 7h14M9 7V5h6v2M7 7l1 13h8l1-13"/></svg></button>
