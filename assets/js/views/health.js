@@ -92,7 +92,19 @@ export function mount(root) {
     </div>
   `;
 
-  root.querySelectorAll('[data-add]').forEach(b => b.addEventListener('click', () => { H.bump(b.dataset.add); mount(root); }));
+  root.querySelectorAll('[data-add]').forEach(b => b.addEventListener('click', () => {
+    const kind = b.dataset.add;
+    const g = H.goals()[kind] || 0;
+    const before = H.logOf(today())[kind] || 0;
+    H.bump(kind);
+    const after = H.logOf(today())[kind] || 0;
+    // 刚好跨过目标的这一次给个正反馈，之后再加就不再提示
+    if (g && before < g && after >= g) {
+      const name = { water: '喝水', move: '起身', eye: '护眼' }[kind] || '今日目标';
+      toast(`${name}目标达成（${after}/${g}）`, 'ok', 3200);
+    }
+    mount(root);
+  }));
   root.querySelectorAll('[data-toggle]').forEach(c => c.addEventListener('change', () => {
     let found = false;
     store.update(st => {
