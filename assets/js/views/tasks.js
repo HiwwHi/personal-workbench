@@ -489,16 +489,23 @@ export function mount(root) {
       title: '快速新增任务', okText: '添加',
       body: `<label class="field"><span>归属项目</span><select data-f="pid">${prjs.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select></label>
              <label class="field"><span>任务内容</span><input type="text" data-f="title"></label>
-             <label class="field"><span>截止日</span><input type="date" data-f="due" value="${tab === 'cal' ? selDate : today()}"></label>`,
+             <label class="field"><span>截止日</span><input type="date" data-f="due" value="${tab === 'cal' ? selDate : today()}"></label>
+             <label class="field"><span>重复</span><select data-f="repeat">
+               <option value="none">不重复</option>
+               <option value="daily">每天</option>
+               <option value="weekday">每个工作日</option>
+               <option value="weekly">每周</option>
+             </select></label>`,
       onOk(body) {
         const gid = body.querySelector('[data-f="pid"]').value;
+        const repeat = body.querySelector('[data-f="repeat"]').value || 'none';
         const title = body.querySelector('[data-f="title"]').value.trim();
         const due = body.querySelector('[data-f="due"]').value;
         if (!title) { toast('请填写任务内容', 'warn'); return false; }
         store.update(d => {
           const prj = d.projects.find(x => x.id === gid);
           prj.tasks = prj.tasks || [];
-          prj.tasks.push({ id: uid(), title, due, moduleId: '', repeat: 'none', priority: 'normal', done: false, doneAt: null, lastDone: null, history: [], createdAt: today() });
+          prj.tasks.push({ id: uid(), title, due, moduleId: '', repeat, priority: 'normal', done: false, doneAt: null, lastDone: null, history: [], createdAt: today() });
         });
         toast('已添加', 'ok'); return true;
       },
