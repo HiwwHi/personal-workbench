@@ -360,7 +360,8 @@ async function doSave() {
   modified = r.modified;
   dirty = false;
   draftClear(current.path);
-  toast(srcKey() === 'fsa' ? '已保存到磁盘（原文件已备份到中间文件目录）' : '已保存', 'ok');
+  const brief = statLine(text);
+  toast((srcKey() === 'fsa' ? '已保存到磁盘（原文件已备份）' : '已保存') + ' · ' + brief, 'ok');
   render();
 }
 
