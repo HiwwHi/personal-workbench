@@ -94,3 +94,4 @@ if (bad) {
 }
 console.log();
 console.log(`语法检查通过：${front.length} 个前端模块 + ${nodeFiles.length} 个 node 脚本；package.json 结构 / 版本号一致`);
+console.log(`耗时 ${((Date.now() - startedAt) / 1000).toFixed(1)}s`);
