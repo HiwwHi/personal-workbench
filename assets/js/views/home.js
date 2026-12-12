@@ -3,6 +3,7 @@ import * as M from '../lib/model.js';
 import * as fsa from '../lib/fsa.js';
 import * as mdmod from '../lib/md.js';
 import * as report from '../lib/report.js';
+import * as tasksView from './tasks.js';
 import * as health from '../lib/health.js';
 import { esc, today, relDate, ring, modal, toast, download, dateAdd, copyText } from '../lib/ui.js';
 
@@ -190,8 +191,8 @@ export function mount(root) {
     </div>
 
     <div class="grid grid-4 mb12">
-      <div class="stat"><div class="stat-num">${todayTasks.length}</div><div class="stat-label">今日待办</div></div>
-      <div class="stat"><div class="stat-num" style="color:${over.length ? 'var(--red)' : 'inherit'}">${over.length}</div><div class="stat-label">已逾期</div></div>
+      <div class="stat" data-to="today" style="cursor:pointer" title="去任务页看今天"><div class="stat-num">${todayTasks.length}</div><div class="stat-label">今日待办</div></div>
+      <div class="stat" data-to="overdue" style="cursor:pointer" title="只看逾期任务"><div class="stat-num" style="color:${over.length ? 'var(--red)' : 'inherit'}">${over.length}</div><div class="stat-label">已逾期</div></div>
       <div class="stat"><div class="stat-num">${M.upcoming(7).length}</div><div class="stat-label">未来 7 天</div></div>
       <div class="stat"><div class="stat-num">${wk}</div><div class="stat-label">近 7 天已完成</div></div>
     </div>
@@ -210,6 +211,12 @@ export function mount(root) {
       d.settings.notesSlot = ch.dataset.slot;
     });
     location.hash = '#/notes';
+  }));
+
+  // 「今日待办 / 已逾期」直接跳任务页，逾期那张顺手把筛选也打开
+  root.querySelectorAll('[data-to]').forEach(el => el.addEventListener('click', () => {
+    if (el.dataset.to === 'overdue') tasksView.showOverdue();
+    location.hash = '#/tasks';
   }));
 
   const bWeek = root.querySelector('#btnWeekly');

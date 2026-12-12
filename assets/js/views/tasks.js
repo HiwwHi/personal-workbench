@@ -201,6 +201,13 @@ function calHtml() {
   </div>`;
 }
 
+/* 首页的「已逾期」卡片点进来时用：直接进任务页并只看逾期 */
+export function showOverdue() {
+  onlyOver = true;
+  tab = 'today';
+  prjFilter = '';
+}
+
 export function mount(root) {
   const prjs = store.load().projects;
   const t = today();
