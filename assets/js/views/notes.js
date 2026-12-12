@@ -36,7 +36,7 @@ const mem = {
   label: '内置笔记库',
   async list() {
     return (store.load().notesDocs || []).filter(d => (d.slot || 'work') === slot)
-      .map(d => ({ name: d.name, path: d.name, _mem: true }));
+      .map(d => ({ name: d.name, path: d.name, _mem: true, mtime: d.updatedAt || 0 }));
   },
   async read(f) {
     const d = (store.load().notesDocs || []).find(x => memHit(x, f));
@@ -45,7 +45,7 @@ const mem = {
   async save(f, content) {
     store.update(d => {
       const x = (d.notesDocs || []).find(y => memHit(y, f));
-      if (x) x.content = content;
+      if (x) { x.content = content; x.updatedAt = Date.now(); }
     });
     return { ok: true, modified: 0 };
   },
@@ -58,7 +58,7 @@ const mem = {
       while (d.notesDocs.some(x => (x.slot || 'work') === slot && x.name === finalName)) {
         finalName = name + ' (' + (i++) + ')';
       }
-      d.notesDocs.unshift({ id: uid(), name: finalName, slot, content: content || '# ' + finalName + '\n\n' });
+      d.notesDocs.unshift({ id: uid(), name: finalName, slot, content: content || '# ' + finalName + '\n\n', updatedAt: Date.now() });
     });
     return finalName;
   },
@@ -673,6 +673,18 @@ function findBarHTML() {
   </div>`;
 }
 
+/* 列表里的修改时间：今天只显示时分，今年显示月日，跨年才带年份 */
+function timer(ts) {
+  const d = new Date(Number(ts) || 0);
+  if (!Number.isFinite(d.getTime())) return '';
+  const now = new Date();
+  const p = n => String(n).padStart(2, '0');
+  const md = `${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+  if (d.toDateString() === now.toDateString()) return `${p(d.getHours())}:${p(d.getMinutes())}`;
+  if (d.getFullYear() === now.getFullYear()) return md;
+  return `${d.getFullYear()}-${md}`;
+}
+
 /* 字数与阅读时间：按非空白字符算，中文大约 300 字 / 分钟 */
 function statLine(src) {
   const chars = String(src || '').replace(/\s+/g, '').length;
@@ -774,9 +786,10 @@ function render() {
         </div>
         <div class="notes-list">
           ${visibleFiles.length ? visibleFiles.map(f => `
-            <div class="note-item ${current && current.path === f.path ? 'on' : ''}" data-path="${esc(f.path)}">
+            <div class="note-item ${current && current.path === f.path ? 'on' : ''}" data-path="${esc(f.path)}" title="${f.mtime ? new Date(f.mtime).toLocaleString('zh-CN') : esc(f.path)}">
               <svg viewBox="0 0 24 24" class="mini"><path d="M6 3h9l3 3v15H6z"/></svg>
               <span class="nm">${esc(f.name)}</span>
+              ${f.mtime ? `<span class="nm-time">${timer(f.mtime)}</span>` : ''}
             </div>`).join('') : '<div class="empty" style="padding:20px 6px">没有笔记</div>'}
         </div>
       </div>
