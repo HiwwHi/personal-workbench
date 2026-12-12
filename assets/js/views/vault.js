@@ -318,6 +318,7 @@ export function mount(root) {
     switch (btn.dataset.act) {
       case 'reveal': reveal.has(v.id) ? reveal.delete(v.id) : reveal.add(v.id); mount(root); break;
       case 'copy-acc': smartCopy(v.account || '', '账号'); break;
+      case 'copy-both': smartCopy((v.account || '') + '\n' + (v.password || ''), '账号和密码'); break;
       case 'copy-pwd': smartCopy(v.password || '', '密码'); break;
       case 'copy-url': smartCopy(v.url || '', '地址'); break;
       case 'edit': editEntry(v.id, () => mount(root)); break;
