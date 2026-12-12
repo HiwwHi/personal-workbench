@@ -69,9 +69,21 @@ function splitRow(line) {
   return out;
 }
 
-function buildTable(head, rows) {
-  const th = head.map(h => '<th>' + inline(esc(h)) + '</th>').join('');
-  const tb = rows.map(r => '<tr>' + r.map(c => '<td>' + inline(esc(c)) + '</td>').join('') + '</tr>').join('');
+/* 对齐标记：:--- 左（默认）、:---: 居中、---: 右 */
+function alignOf(cell) {
+  const t = String(cell).trim();
+  const left = t.startsWith(':');
+  const right = t.endsWith(':');
+  if (left && right) return 'center';
+  if (right) return 'right';
+  return '';
+}
+
+function buildTable(head, rows, alignRow) {
+  const aligns = alignRow ? splitRow(alignRow).map(alignOf) : [];
+  const attr = i => (aligns[i] ? ` style="text-align:${aligns[i]}"` : '');
+  const th = head.map((h, i) => `<th${attr(i)}>` + inline(esc(h)) + '</th>').join('');
+  const tb = rows.map(r => '<tr>' + r.map((c, i) => `<td${attr(i)}>` + inline(esc(c)) + '</td>').join('') + '</tr>').join('');
   return '<table><thead><tr>' + th + '</tr></thead><tbody>' + tb + '</tbody></table>';
 }
 
@@ -162,10 +174,12 @@ export function render(src) {
       continue;
     }
     if (isTableStart(i)) {
-      const head = splitRow(line); i += 2;
+      const head = splitRow(line);
+      const alignRow = lines[i + 1];
+      i += 2;
       const rows = [];
       while (i < lines.length && lines[i].indexOf('|') >= 0 && lines[i].trim()) { rows.push(splitRow(lines[i])); i++; }
-      out.push(buildTable(head, rows));
+      out.push(buildTable(head, rows, alignRow));
       continue;
     }
     if (/^\s*([-*+])\s+/.test(line) || /^\s*\d+\.\s+/.test(line)) {
