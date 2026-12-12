@@ -92,7 +92,7 @@ export function mount(root) {
         <div style="display:flex;align-items:flex-end;gap:3px;height:110px">
           ${days.map(x => `<i title="${esc(x.d)} · ${x.n} 项" style="flex:1;height:${Math.round(x.n / max * 100)}%;min-height:2px;background:var(--green);opacity:${x.n ? 0.85 : 0.15};border-radius:2px"></i>`).join('')}
         </div>
-        <div class="hint mt6">合计 <b>${sumRange}</b> 项 · 单日最高 <b>${max}</b> 项 · 近 ${range} 天学习打卡 <b>${studyDays}</b> 天</div>
+        <div class="hint mt6">合计 <b>${sumRange}</b> 项 · 单日最高 <b>${max}</b> 项 · 平均每天 <b>${days.length ? (sumRange / days.length).toFixed(1) : 0}</b> 项 · 近 ${range} 天学习打卡 <b>${studyDays}</b> 天</div>
         <div class="hint mt6">最近 7 天完成 <b>${cur7}</b> 项，此前 7 天 <b>${prev7}</b> 项${deltaText}</div>
       </div>
 
