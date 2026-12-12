@@ -321,7 +321,11 @@ export function mount(root) {
       case 'reveal': reveal.has(v.id) ? reveal.delete(v.id) : reveal.add(v.id); mount(root); break;
       case 'copy-acc': smartCopy(v.account || '', '账号'); break;
       case 'copy-both': smartCopy((v.account || '') + '\n' + (v.password || ''), '账号和密码'); break;
-      case 'copy-pwd': smartCopy(v.password || '', '密码'); break;
+      case 'copy-pwd':
+        smartCopy(v.password || '', '密码');
+        // 复制完就收起来：明文在屏幕上多留一秒都是风险
+        if (reveal.has(v.id)) { reveal.delete(v.id); rerender(() => mount(root)); }
+        break;
       case 'copy-url': smartCopy(v.url || '', '地址'); break;
       case 'edit': editEntry(v.id, () => mount(root)); break;
       case 'del':
