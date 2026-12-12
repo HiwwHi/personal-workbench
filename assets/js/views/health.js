@@ -181,6 +181,14 @@ export function mount(root) {
   const brs = root.querySelector('#hResume');
   if (brs) brs.addEventListener('click', () => setPause(0, '已恢复提醒'));
 
+  const bclr = root.querySelector('#hClearToday');
+  if (bclr) bclr.addEventListener('click', async () => {
+    if (!(await confirmBox('清零今天的记录', '把今天喝的水、起身、护眼的次数都归零？累计时长不受影响。', '清零'))) return;
+    store.update(d => { if (d.health.logs) delete d.health.logs[today()]; });
+    toast('已清零', 'ok');
+    mount(root);
+  });
+
   root.querySelector('#hGoals').addEventListener('click', () => {
     modal({
       title: '每日健康目标', okText: '保存',
