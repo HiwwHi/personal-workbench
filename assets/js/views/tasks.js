@@ -152,6 +152,7 @@ function taskRow(x, showPrj = true, forDate = '') {
         ${showPrj ? esc(x.project.name) + ' · ' : ''}${x.module ? esc(x.module.name) + ' · 对接 ' + (x.module.owner ? esc(x.module.owner) : '未指定') : '未指定模块'}
         ${t.due ? ` · <span${overNow ? ' style="color:var(--red)"' : ''}>${esc(relDate(t.due))}</span>` : ' · 待安排'}
         ${rep}
+        ${t.createdAt ? ' · 建于 ' + esc(t.createdAt) : ''}
       </div>
     </div>
     <span class="actions">
