@@ -144,7 +144,7 @@ function taskRow(x, showPrj = true, forDate = '') {
     : t.repeat === 'weekday' ? ' · 每个工作日'
       : t.repeat === 'daily' ? ' · 每日重复' : '';
   const overNow = t.repeat === 'none' && t.due && t.due < date && !done;
-  return `<div class="list-item" draggable="true" data-prj="${x.project.id}" data-task="${t.id}" title="可以拖到上面的项目卡片里换项目">
+  return `<div class="list-item ${overNow ? 'is-over' : ''}" draggable="true" data-prj="${x.project.id}" data-task="${t.id}" title="可以拖到上面的项目卡片里换项目">
     <i class="check ${done ? 'on' : ''}" data-prj="${x.project.id}" data-task="${t.id}"${forDate ? ` data-date="${forDate}"` : ''}></i>
     <div class="grow">
       <div class="${done ? 'done-text' : ''}">${t.priority === 'high' ? '<span class="tag red">重要</span> ' : ''}${esc(t.title)}</div>
