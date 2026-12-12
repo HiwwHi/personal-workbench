@@ -2,6 +2,7 @@
 node_modules/
 
 # 构建产物
+.electron-cache/        # CI 里缓存 electron 安装包的位置
 dist/
 release/
 out/
