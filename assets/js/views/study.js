@@ -142,8 +142,8 @@ export function mount(root) {
             </div>`).join('') || '<div class="hint">还没拆分阶段，点右上角编辑可以添加</div>'}
         </div>
         <div class="row-between mt12">
-          <span class="tag ${checked ? (dayPct >= 100 ? 'green' : '') : ''}">
-            ${checked ? `今日 ${todayMin}/${goalMin} 分钟` : '今天还没打卡'}
+          <span class="tag ${checked ? (dayPct >= 100 ? 'green' : '') : ''}" title="${checked && s.checkins[t].note ? esc(s.checkins[t].note) : ''}">
+            ${checked ? `今日 ${todayMin}/${goalMin} 分钟${s.checkins[t].note ? ' · ' + esc(String(s.checkins[t].note).slice(0, 12)) : ''}` : '今天还没打卡'}
           </span>
           <button class="btn sm ${checked ? '' : 'green'}" data-ci="${s.id}">${checked ? '补记' : '打卡'}</button>
         </div>
@@ -155,9 +155,15 @@ export function mount(root) {
   root.querySelector('#snew').addEventListener('click', () => edit(null, () => mount(root)));
   root.querySelectorAll('[data-sedit]').forEach(b => b.addEventListener('click', () => edit(b.dataset.sedit, () => mount(root))));
   root.querySelectorAll('[data-sdel]').forEach(b => b.addEventListener('click', async () => {
-    const n = b.closest('.card').querySelector('.card-title').textContent;
-    if (await confirmBox('删除计划', `删除「${n}」及其全部打卡记录？`)) {
-      store.update(d => { d.study = d.study.filter(x => x.id !== b.dataset.sdel); });
+    const plan = (store.load().study || []).find(x => x.id === b.dataset.sdel);
+    if (!plan) { toast('计划已不存在，刷新一下再试', 'warn'); return; }
+    const days = Object.keys(plan.checkins || {}).length;
+    const mins = Object.values(plan.checkins || {}).reduce((a, b2) => a + (Number(b2.minutes) || 0), 0);
+    const tail = days
+      ? `它的 ${days} 天打卡、${mins} 分钟记录会一起消失，热力图和周报里的数字会变。`
+      : '这个计划还没有打卡记录。';
+    if (await confirmBox('删除计划', `删除「${plan.name}」？${tail}`)) {
+      store.update(d => { d.study = d.study.filter(x => x.id !== plan.id); });
       toast('已删除'); mount(root);
     }
   }));
