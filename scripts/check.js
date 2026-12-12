@@ -10,6 +10,7 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 
 const ROOT = path.join(__dirname, '..');
+const startedAt = Date.now();
 
 function collect(dir, out) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -91,4 +92,5 @@ if (bad) {
   console.error(`\n${bad} 个文件没过语法检查`);
   process.exit(1);
 }
+console.log();
 console.log(`语法检查通过：${front.length} 个前端模块 + ${nodeFiles.length} 个 node 脚本；package.json 结构 / 版本号一致`);
