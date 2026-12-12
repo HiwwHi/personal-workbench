@@ -169,6 +169,7 @@ export function mount(root) {
           ${renderJotText(j.text)}
           <div class="jm">
             <span>${timeAgo(j.createdAt)}${j.editedAt ? ' · 改于 ' + timeAgo(j.editedAt) : ''}</span>
+            ${j.convertedAt ? `<span class="tag" title="${esc(j.convertedAt)} 转成了任务">已转任务</span>` : ''}
             <button class="btn-ghost sm" data-act="copy">复制</button>
             ${j.archived ? '' : '<button class="btn-ghost sm" data-act="task" title="复制成一条任务，放到「收件箱」项目里">转任务</button>'}
             <button class="btn-ghost sm" data-act="edit">编辑</button>
