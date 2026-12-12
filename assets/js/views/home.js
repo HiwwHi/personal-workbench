@@ -70,7 +70,7 @@ export function mount(root) {
           ${ring(Math.min(1, log.move / G.move), 78, log.move, '起身 ' + hcount(log.move, G.move))}
           ${ring(Math.min(1, log.eye / G.eye), 78, log.eye, '护眼 ' + hcount(log.eye, G.eye))}
         </div>
-        <div class="hint mt12">今天已在电脑前约 ${Math.max(1, health.activeMinutes())} 分钟，${log.move >= 5 ? '起身目标已达成，不错' : '别忘了起来走走'}。</div>
+        <div class="hint mt12">今天已在电脑前约 ${health.fmtMinutes(Math.max(1, health.activeMinutes()))}，${log.move >= 5 ? '起身目标已达成，不错' : '别忘了起来走走'}。</div>
       </div>`);
   }
 

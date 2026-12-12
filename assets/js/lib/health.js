@@ -112,6 +112,14 @@ function throttle(fn, wait) {
 const onAct = throttle(() => { lastActive = Date.now(); }, 5000);
 
 export function isActive() { return Date.now() - lastActive < IDLE_MS; }
+/* 人和人看时长的方式：超过一小时就别再报「约 187 分钟」 */
+export function fmtMinutes(n) {
+  const v = Math.max(0, Math.round(Number(n) || 0));
+  if (v < 60) return v + " 分钟";
+  const hh = Math.floor(v / 60), mm = v % 60;
+  return hh + " 小时" + (mm ? " " + mm + " 分" : "");
+}
+
 export function activeMinutes() { return Math.round(activeTodaySec / 60); }export function nextIn(rule) {
   const left = Number(rule.interval) - (elapsed[rule.id] || 0);
   return Math.max(0, Math.round(left));
