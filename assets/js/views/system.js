@@ -353,6 +353,7 @@ export async function mount(root) {
           <input type="checkbox" id="swThemeAuto" ${st.themeAuto ? 'checked' : ''} style="width:auto">
           跟随系统深浅色（浅色用「晨雾」，深色用「夜航」；手动点下面的主题会自动关掉这个）
         </label>
+        <input type="text" id="themeQ" placeholder="搜索主题名（共 ${THEMES.length} 套）" class="mb12" style="max-width:260px">
         ${THEME_GROUPS.map(g => `
           <div class="theme-sec">
             <div class="theme-sec-t">${g}系<span class="hint">${
@@ -614,6 +615,19 @@ export async function mount(root) {
 }
 
 function wire(root) {
+  // 主题有 15 套，搜索只做 DOM 过滤：不重渲染，输入框焦点和滚动都不丢
+  const tq = root.querySelector('#themeQ');
+  if (tq) tq.addEventListener('input', () => {
+    const q = tq.value.trim().toLowerCase();
+    root.querySelectorAll('.theme-card').forEach(el => {
+      el.hidden = !!q && (el.textContent || '').toLowerCase().indexOf(q) < 0;
+    });
+    root.querySelectorAll('.theme-sec').forEach(sec => {
+      const any = [...sec.querySelectorAll('.theme-card')].some(el => !el.hidden);
+      sec.hidden = !!q && !any;
+    });
+  });
+
   root.querySelectorAll('[data-theme]').forEach(el => el.addEventListener('click', () => {
     const id = el.dataset.theme;
     store.setSetting('theme', id);

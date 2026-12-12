@@ -186,7 +186,12 @@ function openPalette() {
       : quick;
     rows = res;
     input.placeholder = hay ? `搜索（${res.length} 条匹配）` : '输入关键词搜索，或直接选下面一项';
-    if (!res.length) { list.innerHTML = '<div class="empty">没有匹配项</div>'; return; }
+    if (!res.length) {
+      list.innerHTML = `<div class="empty">没有匹配项
+        <div class="hint mt6">换个短一点的关键词试试：任务标题、笔记名、项目名、标签、Skill 名都能搜到。</div>
+      </div>`;
+      return;
+    }
     cur = 0;
     list.innerHTML = res.map((i, n) => `<div class="palette-row ${n === 0 ? 'sel' : ''}" data-n="${n}" data-go="${i.go}" data-slot="${i.slot || ''}">
         <span class="kind">${esc(i.kind)}</span>
