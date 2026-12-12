@@ -187,11 +187,18 @@ export function mount(root) {
   root.querySelector('#jsave').addEventListener('click', save);
   input.addEventListener('keydown', e => {
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); save(); }
+    if (e.key === 'Escape' && input.value) { e.preventDefault(); input.value = ''; }
   });
   input.focus();
 
   const jq = root.querySelector('#jq');
   jq.addEventListener('input', () => { q = jq.value; mount(root); const n = root.querySelector('#jq'); n.focus(); n.setSelectionRange(q.length, q.length); });
+  jq.addEventListener('keydown', e => {
+    if (e.key !== 'Escape' || !jq.value) return;
+    q = '';
+    mount(root);
+    requestAnimationFrame(() => { const n = document.querySelector('#jq'); if (n) n.focus(); });
+  });
   root.querySelector('#jtoggle').addEventListener('click', () => { showArchived = !showArchived; mount(root); });
 
   // 点标签 = 把搜索框设成这个标签
