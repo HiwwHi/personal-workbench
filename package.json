@@ -44,8 +44,18 @@
     "win": {
       "icon": "app.ico",
       "target": [
-        { "target": "nsis", "arch": ["x64"] },
-        { "target": "portable", "arch": ["x64"] }
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
       ]
     },
     "nsis": {
@@ -60,5 +70,8 @@
     "portable": {
       "artifactName": "PersonalWorkbench-${version}-portable.${ext}"
     }
+  },
+  "engines": {
+    "node": ">=20"
   }
 }
