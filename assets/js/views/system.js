@@ -461,6 +461,7 @@ export async function mount(root) {
               : '浏览器版请把绝对路径粘进上面的输入框（例如 <code>D:\\notes\\work</code>）。'}
             只存在本机，不会上传。
           </div>
+          ${rtName ? `<div class="row mt6"><button class="btn sm" id="btnOpenRuntime">打开中间文件目录</button><span class="hint">备份 / 回收站 / 导出 / 报告都在里面</span></div>` : ''}
         </div>
 
         <div class="grid grid-2">
@@ -753,6 +754,8 @@ function wire(root) {
     } catch (e) { toast(e.message || '打开失败', 'warn'); }
   };
   on('#btnOpenWorkC', openDir('cursor', 'work'));
+  const brt = root.querySelector('#btnOpenRuntime');
+  if (brt) brt.addEventListener('click', openDir('explorer', 'runtime'));
   on('#btnOpenWorkV', openDir('vscode', 'work'));
   on('#btnOpenKnowC', openDir('cursor', 'know'));
   on('#btnOpenKnowV', openDir('vscode', 'know'));
