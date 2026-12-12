@@ -224,7 +224,7 @@ export function mount(root) {
   const stampOf = v => String(v.updatedAt || v.createdAt || '');  if (sortBy === 'title') list.sort((a, b) => String(a.title || '').localeCompare(String(b.title || ''), 'zh'));
   else if (sortBy === 'group') {
     list.sort((a, b) => String(a.group || '未分组').localeCompare(String(b.group || '未分组'), 'zh')
-      || String(a.title || '').localeCompare(String(b.title || ''), 'zh'));
+      || stampOf(b).localeCompare(stampOf(a)));   // 组内按最近更新，刚改过的排在前面
   } else list.sort((a, b) => stampOf(b).localeCompare(stampOf(a)));   // 默认：最近改过的在前
 
   root.innerHTML = `
