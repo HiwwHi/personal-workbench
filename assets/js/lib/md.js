@@ -144,10 +144,12 @@ export function render(src) {
     const line = lines[i];
     const fence = line.match(/^```(.*)$/);
     if (fence) {
+      const lang = String(fence[1] || '').trim().split(/\s+/)[0].slice(0, 16);
       const buf = []; i++;
       while (i < lines.length && !/^```\s*$/.test(lines[i])) { buf.push(lines[i]); i++; }
       i++;
-      out.push('<pre><code>' + esc(buf.join('\n')) + '</code></pre>');
+      // 记下语言，CSS 用它做一个小角标（不做语法高亮，只是让人知道这是什么代码）
+      out.push((lang ? `<pre data-lang="${esc(lang)}">` : '<pre>') + '<code>' + esc(buf.join('\n')) + '</code></pre>');
       continue;
     }
     const h = line.match(/^(#{1,6})\s+(.*)$/);
