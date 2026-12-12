@@ -253,6 +253,7 @@ export function mount(root) {
           <div class="row">
             <button class="btn sm" data-mv="-1">上月</button>
             <button class="btn sm" data-mv="0">回本月</button>
+            <button class="btn sm" id="btnToday">今天</button>
             <button class="btn sm" data-mv="1">下月</button>
           </div>
         </div>
@@ -514,6 +515,13 @@ export function mount(root) {
     clampSelToMonth();
     mount(root);
   }));
+  const btToday = root.querySelector('#btnToday');
+  if (btToday) btToday.addEventListener('click', () => {
+    const d = new Date();
+    cal = { y: d.getFullYear(), m: d.getMonth() };
+    selDate = today();       // 「回本月」只挪月份，这个连选中日期一起回到今天
+    mount(root);
+  });
   root.querySelectorAll('.cal-cell[data-date]').forEach(c => c.addEventListener('click', () => { selDate = c.dataset.date; mount(root); }));
   const addSel = root.querySelector('[data-add="sel"]');
   if (addSel) addSel.addEventListener('click', () => {
