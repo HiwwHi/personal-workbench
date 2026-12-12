@@ -921,7 +921,9 @@ pre.md-preview, .mdview pre { background: var(--surface-2); border: 1px solid va
 .notes-body { flex: 1; overflow-y: auto; padding: 0; position: relative; }
 .notes-split { display: flex; height: 100%; }
 .outline-pane { width: 210px; flex: 0 0 210px; border-right: 1px solid var(--border); overflow-y: auto; padding: 14px 10px; background: var(--pane-bg); }
-.out-line { padding: 4px 8px; border-radius: 6px; font-size: 12.5px; color: var(--text-2); cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.out-line { padding: 4px 8px; border-radius: 6px; font-size: 12.5px; color: var(--text-2); cursor: pointer; overflow: hidden; white-space: nowrap; display: flex; gap: 6px; align-items: baseline; }
+.out-line .out-t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.out-line .out-n { flex: 0 0 auto; font-size: 11px; color: var(--text-3); }
 .out-line:hover { background: var(--surface-2); color: var(--text); }
 .out-line.on { background: var(--accent-soft); color: var(--accent); }
 .out-line.l1 { font-weight: 500; color: var(--text); }

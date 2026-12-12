@@ -309,6 +309,7 @@ async function openFile(f, section) {
     if (ok) draftText = dft.text; else draftClear(f.path);
   }
 
+  findText = ''; findHits = []; findIdx = -1;   // 换了篇笔记，上一条的命中位置不再有意义
   text = draftText || res.text;
   dirty = !!draftText;          // 恢复草稿后必须保持"未保存"，否则保存按钮一直灰着
   modified = res.modified;
@@ -803,7 +804,7 @@ function render() {
               ${outlineOnly === false ? `<div class="outline-pane">
                 <div class="hint mb8">章节大纲</div>
                 ${sections().filter(s => s.level >= 1 && s.level <= 3).map(s => `
-                  <div class="out-line l${s.level} ${focusSec === s.title ? 'on' : ''}" data-goto="${esc(s.title)}">${esc(s.title)}</div>`).join('')}
+                  <div class="out-line l${s.level} ${focusSec === s.title ? 'on' : ''}" data-goto="${esc(s.title)}"><span class="out-t">${esc(s.title)}</span><span class="out-n">${s.lines.join('').replace(/\s/g, '').length}</span></div>`).join('')}
               </div>` : ''}
               <div class="editor-pane">
                 ${mode === 'edit' ? `
