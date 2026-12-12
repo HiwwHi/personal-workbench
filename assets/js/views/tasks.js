@@ -466,9 +466,13 @@ export function mount(root) {
   }));
   root.querySelectorAll('[data-pdel]').forEach(b => b.addEventListener('click', async e => {
     e.stopPropagation();
-    const n = b.closest('.card').querySelector('.card-title').textContent;
-    if (await confirmBox('删除项目', `删除「${n}」及其全部任务？`)) {
-      store.update(d => { d.projects = d.projects.filter(x => x.id !== b.dataset.pdel); });
+    const p = store.load().projects.find(x => x.id === b.dataset.pdel);
+    if (!p) { toast('项目已不存在，刷新一下再试', 'warn'); return; }
+    const total = (p.tasks || []).length;
+    const done = (p.tasks || []).filter(x => M.isDone(x)).length;
+    const tail = total ? `及其中 ${total} 个任务（已完成 ${done} 个）？完成记录会一起消失，热力图和周报里的数字会变。` : '？';
+    if (await confirmBox('删除项目', `删除「${p.name}」${tail}`)) {
+      store.update(d => { d.projects = d.projects.filter(x => x.id !== p.id); });
       toast('已删除'); mount(root);
     }
   }));
