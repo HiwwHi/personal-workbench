@@ -224,7 +224,12 @@ export function mount(root) {
     const todo = onlyOver ? M.overdue().filter(inP) : M.dueToday().filter(inP);
     const backlog = M.noDue().filter(inP).slice(0, 12);
     const done = M.historyOn(t).filter(inP);
+    const pct = todo.length + done.length ? Math.round(done.length / (todo.length + done.length) * 100) : 0;
     body = `
+      <div class="card mb12" style="padding:10px 14px">
+        <div class="row-between mb6"><span class="hint">今日进度</span><span class="hint">已完成 ${done.length} / ${todo.length + done.length}（${pct}%）</span></div>
+        <div class="progress"><i style="width:${pct}%"></i></div>
+      </div>
       <div class="grid grid-2">
         <div class="card">
           <div class="card-head">
