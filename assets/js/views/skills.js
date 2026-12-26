@@ -102,7 +102,7 @@ function runModal(s, done) {
           <div class="skill-steps">
             ${(s.steps || []).map((st, i) => `
               <div class="skill-step ${st.done ? 'ok' : ''}">
-                <i class="check ${st.done ? 'on' : ''}" data-step="${st.id}"></i>
+                <i class="check ${st.done ? 'on' : ''}" data-step="${esc(st.id)}"></i>
                 <span>${esc(st.text)}</span>
               </div>`).join('') || '<div class="hint">还没有步骤</div>'}
           </div>
@@ -158,7 +158,7 @@ export function mount(root) {
     </div>
     ${list.length ? `<div class="grid grid-cards">${list.map(s => {
     const done = (s.steps || []).filter(st => st.done).length;
-    return `<div class="skill-card" data-sk="${s.id}">
+    return `<div class="skill-card" data-sk="${esc(s.id)}">
         <div class="row-between">
           <div class="card-title">${esc(s.name)}</div>
           <span class="tag blue">${done}/${(s.steps || []).length} 步</span>
@@ -168,17 +168,17 @@ export function mount(root) {
         <div class="skill-steps">
           ${(s.steps || []).slice(0, 4).map((st, i) => `
             <div class="skill-step ${st.done ? 'ok' : ''}">
-              <i class="n" data-step="${st.id}">${i + 1}</i><span>${esc(st.text)}</span>
+              <i class="n" data-step="${esc(st.id)}">${i + 1}</i><span>${esc(st.text)}</span>
             </div>`).join('')}
           ${(s.steps || []).length > 4 ? `<div class="hint">……共 ${s.steps.length} 步</div>` : ''}
         </div>
         <div class="row-between mt6">
-          <button class="btn sm green" data-run="${s.id}">执行</button>
+          <button class="btn sm green" data-run="${esc(s.id)}">执行</button>
           <span class="row">
-            <button class="icon-btn" data-export="${s.id}" title="导出 SKILL.md"><svg viewBox="0 0 24 24"><path d="M12 4v10m0 0 4-4m-4 4-4-4M5 18h14"/></svg></button>
-            <button class="icon-btn" data-copy="${s.id}" title="复制给 AI"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 5H6a1 1 0 0 0-1 1v9"/></svg></button>
-            <button class="icon-btn" data-edit="${s.id}"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button>
-            <button class="icon-btn danger" data-del="${s.id}"><svg viewBox="0 0 24 24"><path d="M5 7h14M9 7V5h6v2M7 7l1 13h8l1-13"/></svg></button>
+            <button class="icon-btn" data-export="${esc(s.id)}" title="导出 SKILL.md"><svg viewBox="0 0 24 24"><path d="M12 4v10m0 0 4-4m-4 4-4-4M5 18h14"/></svg></button>
+            <button class="icon-btn" data-copy="${esc(s.id)}" title="复制给 AI"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 5H6a1 1 0 0 0-1 1v9"/></svg></button>
+            <button class="icon-btn" data-edit="${esc(s.id)}"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button>
+            <button class="icon-btn danger" data-del="${esc(s.id)}"><svg viewBox="0 0 24 24"><path d="M5 7h14M9 7V5h6v2M7 7l1 13h8l1-13"/></svg></button>
           </span>
         </div>
       </div>`;
