@@ -164,7 +164,7 @@ export function mount(root) {
     </div>` : ''}
 
     ${sorted.length ? `<div class="grid grid-cards">${sorted.map(j => `
-      <div class="jot-card" data-id="${j.id}">
+      <div class="jot-card" data-id="${esc(j.id)}">
         <div class="jt">
           ${j.pinned ? '<span class="tag amber">置顶</span> ' : ''}
           ${renderJotText(j.text)}
