@@ -56,17 +56,17 @@ export function mount(root) {
           <button class="btn sm" id="hrNew">+ 新增规则</button>
         </div>
         ${d.rules.map(r => `
-          <div class="rule-row" data-rid="${r.id}">
-            <input type="checkbox" ${r.enabled ? 'checked' : ''} data-toggle="${r.id}" style="width:auto">
+          <div class="rule-row" data-rid="${esc(r.id)}">
+            <input type="checkbox" ${r.enabled ? 'checked' : ''} data-toggle="${esc(r.id)}" style="width:auto">
             <div class="grow">
               <div>${esc(r.name)} · 每 ${r.interval} 分钟</div>
               <div class="hint">${esc(r.msg || '（无文案）')}</div>
             </div>
             <span class="hint">${r.enabled ? H.nextIn(r) + ' 分钟后' : '已停用'}</span>
-            <button class="btn sm" data-test="${r.id}">试试</button>
-            <button class="btn sm" data-reset="${r.id}">重新计时</button>
-            <button class="icon-btn" data-redit="${r.id}"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button>
-            <button class="icon-btn danger" data-rdel="${r.id}"><svg viewBox="0 0 24 24"><path d="M5 7h14M9 7V5h6v2M7 7l1 13h8l1-13"/></svg></button>
+            <button class="btn sm" data-test="${esc(r.id)}">试试</button>
+            <button class="btn sm" data-reset="${esc(r.id)}">重新计时</button>
+            <button class="icon-btn" data-redit="${esc(r.id)}"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button>
+            <button class="icon-btn danger" data-rdel="${esc(r.id)}"><svg viewBox="0 0 24 24"><path d="M5 7h14M9 7V5h6v2M7 7l1 13h8l1-13"/></svg></button>
           </div>`).join('')}
         <label class="row mt12" style="font-size:13px;color:var(--text-2)">
           <input type="checkbox" id="hEnable" ${d.settings.enabled === false ? '' : 'checked'} style="width:auto;margin-right:6px">
