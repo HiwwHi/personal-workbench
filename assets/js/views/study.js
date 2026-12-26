@@ -1,5 +1,5 @@
 import * as store from '../lib/store.js';
-import { esc, uid, modal, toast, confirmBox, today, dateAdd, relDate } from '../lib/ui.js';
+import { esc, uid, modal, toast, confirmBox, today, dateAdd, relDate, download } from '../lib/ui.js';
 
 export const meta = { key: 'study', title: '学习计划', sub: '目标 · 阶段 · 每日打卡' };
 
@@ -103,7 +103,10 @@ export function mount(root) {
   root.innerHTML = `
     <div class="row-between mb12">
       <div class="hint">已连续打卡 <b style="color:var(--green)">${streak}</b> 天 · 今日已打卡 <b>${list.filter(s => (s.checkins || {})[t]).length}</b>/${list.length} 项</div>
-      <button class="btn primary" id="snew"><svg viewBox="0 0 24 24" class="mini"><path d="M12 5v14M5 12h14"/></svg>新建学习计划</button>
+      <span class="row">
+        <button class="btn sm" id="sExport" title="导出学习记录为 Markdown">导出记录</button>
+        <button class="btn primary" id="snew"><svg viewBox="0 0 24 24" class="mini"><path d="M12 5v14M5 12h14"/></svg>新建学习计划</button>
+      </span>
     </div>
 
     <div class="card mb12">
@@ -152,6 +155,26 @@ export function mount(root) {
   }).join('')}</div>` : '<div class="card"><div class="empty">还没有学习计划</div></div>'}
   `;
 
+  root.querySelector('#sExport').addEventListener('click', () => {
+    const lines = [`# 学习记录（导出于 ${today()}）`, ''];
+    for (const p of list) {
+      const total = Object.values(p.checkins || {}).reduce((a, b) => a + (Number(b.minutes) || 0), 0);
+      lines.push(`## ${p.name}`, '');
+      lines.push(`- 每日目标：${p.goalMin || 30} 分钟 · 累计：${total} 分钟 · 目标日期：${p.deadline || '未设'}`);
+      const st = p.stages || [];
+      lines.push(`- 阶段：${st.length ? st.map(x => (x.done ? '[x] ' : '[ ] ') + x.name).join('；') : '无'}`);
+      lines.push('', '### 打卡明细', '');
+      const days = Object.keys(p.checkins || {}).sort();
+      if (!days.length) lines.push('- （暂无打卡）');
+      for (const d of days) {
+        const c = p.checkins[d];
+        lines.push(`- ${d}：${Number(c.minutes) || 0} 分钟${c.note ? ' · ' + c.note : ''}`);
+      }
+      lines.push('');
+    }
+    download(`学习记录-${today()}.md`, lines.join('\n'), 'text/markdown;charset=utf-8');
+    toast(`已导出 ${list.length} 个计划`, 'ok');
+  });
   root.querySelector('#snew').addEventListener('click', () => edit(null, () => mount(root)));
   root.querySelectorAll('[data-sedit]').forEach(b => b.addEventListener('click', () => edit(b.dataset.sedit, () => mount(root))));
   root.querySelectorAll('[data-sdel]').forEach(b => b.addEventListener('click', async () => {
