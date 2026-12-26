@@ -65,6 +65,7 @@ export function mount(root) {
             <span class="hint">${r.enabled ? H.nextIn(r) + ' 分钟后' : '已停用'}</span>
             <button class="btn sm" data-test="${esc(r.id)}">试试</button>
             <button class="btn sm" data-reset="${esc(r.id)}">重新计时</button>
+            <button class="icon-btn" data-rdup="${esc(r.id)}" title="复制一份规则"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 4H6a1 1 0 0 0-1 1v10"/></svg></button>
             <button class="icon-btn" data-redit="${esc(r.id)}"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button>
             <button class="icon-btn danger" data-rdel="${esc(r.id)}"><svg viewBox="0 0 24 24"><path d="M5 7h14M9 7V5h6v2M7 7l1 13h8l1-13"/></svg></button>
           </div>`).join('')}
@@ -142,6 +143,14 @@ export function mount(root) {
       }
     });
   }));
+  root.querySelectorAll('[data-rdup]').forEach(b => b.addEventListener('click', () => {
+    const r = (store.load().health.rules || []).find(x => x.id === b.dataset.rdup);
+    if (!r) { toast('规则已不存在，刷新一下', 'warn'); return; }
+    store.update(st => { st.health.rules.push(Object.assign({}, r, { id: uid(), name: r.name + '（副本）', enabled: false })); });
+    toast('已复制一份，默认停用，改好再启用', 'ok');
+    mount(root);
+  }));
+
   root.querySelectorAll('[data-rdel]').forEach(b => b.addEventListener('click', async () => {
     const n = b.closest('.rule-row').querySelector('.card-title, div > div').textContent;
     if (await confirmBox('删除规则', `删除「${n.split('·')[0].trim()}」提醒？`)) {
