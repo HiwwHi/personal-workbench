@@ -108,6 +108,8 @@ function editTask(projectId, taskId, defaultDue, done) {
       if (!g('title')) { toast('请填写任务内容', 'warn'); return false; }
       store.update(d => {
         const prj = d.projects.find(x => x.id === projectId);
+        // 弹窗开着时项目可能在别的标签页被删掉
+        if (!prj) return;
         prj.tasks = prj.tasks || [];
         const target = taskId ? prj.tasks.find(x => x.id === taskId) : null;
         if (target) {
