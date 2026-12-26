@@ -517,6 +517,7 @@ export function mount(root) {
         if (!title) { toast('请填写任务内容', 'warn'); return false; }
         store.update(d => {
           const prj = d.projects.find(x => x.id === gid);
+          if (!prj) return;          // 弹窗开着时项目被删了
           prj.tasks = prj.tasks || [];
           prj.tasks.push({ id: uid(), title, due, moduleId: '', repeat, priority: 'normal', done: false, doneAt: null, lastDone: null, history: [], createdAt: today() });
         });
