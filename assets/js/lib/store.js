@@ -122,6 +122,15 @@ export function importAll(json) {
       if (v !== null && v !== undefined && typeof v === typeof DEFAULT[k]) safe[k] = v;
     }
   }
+  // 嵌套结构也兜一层：health.rules 若被改成字符串，健康页 .map 会直接崩
+  if (safe.health) {
+    if (!Array.isArray(safe.health.rules)) safe.health.rules = [];
+    if (!safe.health.logs || typeof safe.health.logs !== 'object' || Array.isArray(safe.health.logs)) safe.health.logs = {};
+    if (!safe.health.settings || typeof safe.health.settings !== 'object' || Array.isArray(safe.health.settings)) safe.health.settings = {};
+  }
+  if (safe.notesUI && (!safe.notesUI.slots || typeof safe.notesUI.slots !== 'object' || Array.isArray(safe.notesUI.slots))) {
+    safe.notesUI.slots = {};
+  }
   cache = deepMerge(DEFAULT, safe);
   if (!save()) {
     cache = null;         // 没写进去就别留在内存里假装成功
