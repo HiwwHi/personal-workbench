@@ -171,7 +171,7 @@ function editEntry(id, done) {
 function cardHTML(v, reveal, issues) {
   const age = pwdAge(v);
   const marks = issues.get(v.id) || [];
-  return `<div class="vault-card" data-id="${v.id}">
+  return `<div class="vault-card" data-id="${esc(v.id)}">
     <div class="row-between">
       <div class="vtitle">${esc(v.title)}</div>
       <span class="row" style="gap:4px">
