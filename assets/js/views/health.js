@@ -132,7 +132,8 @@ export function mount(root) {
         const g = f => body.querySelector('[data-f="' + f + '"]').value;
         if (!g('name').trim()) { toast('请填写名称', 'warn'); return false; }
         store.update(st => {
-          Object.assign(st.health.rules.find(x => x.id === r.id), {
+          const t = st.health.rules.find(x => x.id === r.id);
+          if (t) Object.assign(t, {
             name: g('name').trim(), interval: Math.max(1, Number(g('interval')) || 30),
             enabled: g('enabled') === '1', msg: g('msg').trim()
           });
