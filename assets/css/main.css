@@ -1020,3 +1020,12 @@ mark { background: var(--amber-soft); color: inherit; border-radius: 2px; paddin
     scroll-behavior: auto !important;
   }
 }
+
+/* 打印 / 另存为 PDF：只留正文，藏掉侧栏、顶栏和工具栏 */
+@media print {
+  body { background: #fff; color: #000; }
+  .sidebar, .topbar, .notes-side, .notes-bar, .notes-find, .sec-tools, .toast-wrap, .nudge-wrap { display: none !important; }
+  .notes-layout, .notes-main, .notes-body, .editor-pane { display: block !important; height: auto !important; margin: 0 !important; overflow: visible !important; }
+  .mdview { padding: 0 !important; }
+  .doc-sec { break-inside: avoid; }
+}

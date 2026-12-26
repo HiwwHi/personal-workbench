@@ -725,6 +725,7 @@ function toolbarHTML() {
     <button class="btn sm" id="btnOutline">大纲</button>
     <button class="btn sm" id="btnFind" title="在本文中查找 Ctrl+F">查找</button>
     <button class="btn sm" id="btnExportNote" title="把整篇导出成 md">导出整篇</button>
+    <button class="btn sm" id="btnPrint" title="把当前笔记打印或另存为 PDF">打印</button>
     <button class="btn sm" id="btnExportAI">导出给 AI</button>
     <button class="btn sm" id="btnOutlineOnly">仅大纲</button>
     <button class="btn sm" id="btnOpenCursor" title="用本机 Cursor 打开当前笔记${focusSec ? '并跳到「' + esc(focusSec) + '」那一行' : ''}">在 Cursor 中打开</button>
@@ -1193,6 +1194,8 @@ function wire() {
   if (bea) bea.addEventListener('click', () => exportToAI('full'));
   const ben = root.querySelector('#btnExportNote');
   if (ben) ben.addEventListener('click', exportWhole);
+  const bpr = root.querySelector('#btnPrint');
+  if (bpr) bpr.addEventListener('click', () => window.print());
   const boo = root.querySelector('#btnOutlineOnly');
   if (boo) boo.addEventListener('click', () => exportToAI('outline'));
   const bm = root.querySelector('#btnMerge');
