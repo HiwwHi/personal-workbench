@@ -186,7 +186,7 @@ export function mount(root) {
     <div class="row-between mb12">
       <div>
         <div style="font-size:19px;font-weight:500">${esc(greet())}</div>
-        <div class="hint">${t} 星期${week} · 今天也慢慢来</div>
+        <div class="hint">${t} 星期${week} · 今天也慢慢来${st.lastAutoBackup ? ' · 最近备份 ' + new Date(st.lastAutoBackup).toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }) : ''}</div>
       </div>
     </div>
 
