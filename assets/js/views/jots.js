@@ -166,7 +166,7 @@ export function mount(root) {
     </div>
     ${tags.length ? `<div class="row wrap mb12" style="gap:6px">
       <span class="hint">标签：</span>
-      ${tags.map(t => `<span class="tag ${tagFilter === t ? 'blue' : ''}" data-tag="${esc(t)}" style="cursor:pointer">#${esc(t)}</span>`).join('')}
+      ${tags.map(t => `<span class="tag ${tagFilter === t ? 'blue' : ''}" data-tag="${esc(t)}" style="cursor:pointer">#${esc(t)} · ${all.filter(j => (j.tags || []).includes(t)).length}</span>`).join('')}
       ${tagFilter ? '<span class="hint" data-tag="" style="cursor:pointer">清除筛选</span>' : ''}
     </div>` : ''}
 
