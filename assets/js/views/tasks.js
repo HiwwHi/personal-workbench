@@ -182,6 +182,16 @@ function clampSelToMonth() {
   selDate = `${y}-${String(m + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 }
 
+/* 年内周数（周一为一周起点） */
+function weekNo(ds) {
+  const d = new Date(ds + 'T00:00:00');
+  const target = new Date(d.valueOf());
+  const dayNr = (d.getDay() + 6) % 7;
+  target.setDate(target.getDate() - dayNr + 3);
+  const first = new Date(target.getFullYear(), 0, 4);
+  return 1 + Math.round(((target - first) / 86400000 - 3 + ((first.getDay() + 6) % 7)) / 7);
+}
+
 function calHtml() {
   const { y, m } = cal;
   const first = new Date(y, m, 1);
@@ -193,8 +203,10 @@ function calHtml() {
     const ds = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
     const dueN = M.allTasks().filter(x => x.task.due === ds && !M.restsOn(x.task, ds)).length;
     const doneN = M.historyOn(ds).length;
+    // 每周第一格标一下年内周数，跨月时也能对上「第几周」
+    const isWeekStart = (startPad + d - 1) % 7 === 0;
     cells.push(`<div class="cal-cell ${ds === today() ? 'today' : ''} ${ds === selDate ? 'sel' : ''}" data-date="${ds}">
-      <div class="cal-day">${d}</div>
+      <div class="cal-day">${d}${isWeekStart ? `<span class="cal-week" title="第 ${weekNo(ds)} 周">W${weekNo(ds)}</span>` : ''}</div>
       ${dueN ? `<div class="cal-mark"><i class="cal-dot"></i>${dueN} 项到期</div>` : ''}
       ${doneN ? `<div class="cal-mark" style="color:var(--text-3)">完成 ${doneN}</div>` : ''}
     </div>`);

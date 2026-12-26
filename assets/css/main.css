@@ -1031,3 +1031,4 @@ mark { background: var(--amber-soft); color: inherit; border-radius: 2px; paddin
   .mdview { padding: 0 !important; }
   .doc-sec { break-inside: avoid; }
 }
+.cal-week { float: right; font-size: 10px; color: var(--text-3); font-weight: 400; }
