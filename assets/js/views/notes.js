@@ -986,7 +986,8 @@ function bindPaste(root) {
     if (srcKey() !== 'fsa') { toast('内置笔记库不支持粘贴图片，请先连接本地文件夹', 'warn'); return; }
     try {
       const ext = String(img.type.split('/')[1] || 'png').replace('jpeg', 'jpg');
-      const name = 'paste-' + Date.now() + '.' + ext;
+      // 同一毫秒连粘两张图会撞名，把后一张覆盖掉；加一段随机后缀
+      const name = 'paste-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6) + '.' + ext;
       const dirOfNote = current.path.includes('/') ? current.path.slice(0, current.path.lastIndexOf('/')) : '';
       const rel = (dirOfNote ? dirOfNote + '/' : '') + 'assets/' + name;
       await fsa.writeBinary(slot, (dirOfNote ? dirOfNote + '/' : '') + 'assets', name, img);
