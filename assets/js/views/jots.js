@@ -265,8 +265,13 @@ export function mount(root) {
           editJot(j, root); break;
         case 'pin':
           if (j.archived) break;      // 归档里没有置顶这回事
-          store.update(d => { d.jots.find(x => x.id === j.id).pinned = !j.pinned; });
-          mount(root); break;
+          let hit = false;
+          store.update(d => {
+            const x = d.jots.find(y => y.id === j.id);
+            if (x) { x.pinned = !x.pinned; hit = true; }
+          });
+          if (!hit) { toast('这条记录已不存在，刷新一下', 'warn'); mount(root); }
+          break;
         case 'arc': {
           // 先记下目标状态：store 里的 j 是活引用，翻转后读到的就是新值，提示会反
           const next = !j.archived;
