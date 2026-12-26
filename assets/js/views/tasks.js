@@ -332,7 +332,7 @@ export function mount(root) {
           <div class="row-between">
             <div class="row">
               <div class="card-title">${esc(p.name)}</div>
-              ${pDue ? `<span class="tag blue">今日 ${pDue}</span>` : ''}
+              ${pDue ? `<span class="tag blue" data-pdue="${esc(p.id)}" style="cursor:pointer" title="只看这个项目的今日到期">今日 ${pDue}</span>` : ''}
               ${pOver ? `<span class="tag red" data-pover="${esc(p.id)}" style="cursor:pointer" title="只看这个项目的逾期任务">逾期 ${pOver}</span>` : ''}
             </div>
             <span class="row">
@@ -482,6 +482,15 @@ export function mount(root) {
     toast(`已清除 ${n} 个任务`, 'ok');
     mount(root);
   });
+
+  // 点「今日 N」= 只看这个项目的今日到期
+  root.querySelectorAll('[data-pdue]').forEach(el => el.addEventListener('click', e => {
+    e.stopPropagation();
+    prjFilter = el.dataset.pdue;
+    onlyOver = false;
+    tab = 'today';
+    mount(root);
+  }));
 
   // 点项目卡片上的「逾期 N」= 只看这个项目的逾期任务
   root.querySelectorAll('[data-pover]').forEach(el => el.addEventListener('click', e => {
