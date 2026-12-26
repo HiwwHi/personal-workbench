@@ -1,6 +1,6 @@
 import * as store from '../lib/store.js';
 import * as H from '../lib/health.js';
-import { esc, modal, toast, ring, today, uid, confirmBox } from '../lib/ui.js';
+import { esc, modal, toast, ring, today, uid, confirmBox, dateAdd } from '../lib/ui.js';
 
 export const meta = { key: 'health', title: '健康管理', sub: '轻量检测 · 不打断你的弱提醒' };
 
@@ -30,6 +30,15 @@ export function mount(root) {
   const pausedUntil = Number(store.load().health.settings.pausedUntil) || 0;
   const paused = pausedUntil > Date.now();
   const pauseText = paused ? new Date(pausedUntil).toLocaleString('zh-CN') + ' 恢复' : '';
+  // 最近 7 天打卡强度小条：比单个圆环更能看出是不是连着几天没动
+  const goalSum = Math.max(1, G.water + G.move + G.eye);
+  const spark = [6, 5, 4, 3, 2, 1, 0].map(i => {
+    const ds = dateAdd(-i);
+    const l = (d.health.logs || {})[ds] || {};
+    const n = (Number(l.water) || 0) + (Number(l.move) || 0) + (Number(l.eye) || 0);
+    const h = Math.min(100, Math.round(n / goalSum * 100));
+    return `<i title="${ds} · ${n} 次" style="display:block;flex:1;height:${Math.max(6, h)}%;background:var(--green);opacity:${n ? .8 : .15};border-radius:2px"></i>`;
+  }).join('');
 
   root.innerHTML = `
     <div class="grid grid-2">
@@ -46,6 +55,10 @@ export function mount(root) {
           <button class="btn sm green" data-add="eye">+1 次护眼</button>
           <button class="btn sm" id="hGoals">调整目标</button>
           <button class="btn sm" id="hClearToday" title="把今天的三个计数归零">清零今天</button>
+        </div>
+        <div class="row-between mt12" style="align-items:flex-end;gap:12px">
+          <span class="hint">近 7 天打卡趋势</span>
+          <div style="display:flex;align-items:flex-end;gap:3px;height:28px;width:140px">${spark}</div>
         </div>
         <div class="hint mt12">今天在电脑前的累计时长约 <b>${H.fmtMinutes(H.activeMinutes())}</b>（每 20 秒统计一次，离开超过 5 分钟自动暂停；关掉页面也会记住，不影响累计）。</div>
       </div>
