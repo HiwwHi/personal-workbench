@@ -985,6 +985,11 @@ function bindPaste(root) {
     const img = [...((e.clipboardData && e.clipboardData.files) || [])].find(f => /^image\//.test(f.type));
     if (!img) return;
     e.preventDefault();
+    // 大图直接写进笔记目录既慢又占空间：超过 2MB 先拦一下
+    if (img.size > 2 * 1024 * 1024) {
+      toast('这张图超过 2 MB，先压缩一下再粘贴，免得笔记目录体积暴涨', 'warn', 4000);
+      return;
+    }
     if (srcKey() !== 'fsa') { toast('内置笔记库不支持粘贴图片，请先连接本地文件夹', 'warn'); return; }
     try {
       const ext = String(img.type.split('/')[1] || 'png').replace('jpeg', 'jpg');
