@@ -68,7 +68,13 @@ function edit(id, done) {
       if (!g('name').trim()) { toast('请填写 Skill 名称', 'warn'); return false; }
       const oldSteps = (s && s.steps) || [];
       const inputs = g('inputs').split('\n').map(l => l.trim()).filter(Boolean)
-        .map(l => { const [name, ...rest] = l.split('|'); return { name: name.trim(), desc: rest.join('|').trim() }; });
+        .map(l => { const [name, ...rest] = l.split('|'); return { name: name.trim(), desc: rest.join('|').trim() }; })
+        .filter(i => i.name);
+      // 参数名是 {{名字}} 的替换键：空名或重名会导致执行弹窗里少一个输入框 / 互相覆盖
+      if (inputs.some((i, n) => inputs.findIndex(x => x.name === i.name) !== n)) {
+        toast('参数名有重复，请改成不同的名字', 'warn');
+        return false;
+      }
       const steps = g('steps').split('\n').map(l => l.trim()).filter(Boolean)
         .map(text => oldSteps.find(o => o.text === text) || { id: uid(), text, done: false });
       const data = { name: g('name').trim(), description: g('description').trim(), trigger: g('trigger').trim(), inputs, steps, template: g('template'), updatedAt: today() };
