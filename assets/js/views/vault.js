@@ -192,7 +192,7 @@ function cardHTML(v, reveal, issues) {
     </div>` : ''}
     ${v.note ? `<div class="hint" style="white-space:pre-wrap">${esc(v.note)}</div>` : ''}
     <div class="vault-foot">
-      <span class="hint">${!v.password ? '还没填密码，只记了账号' : age === null ? '未记录改密时间' : age > 180 ? `<span style="color:var(--amber)">已 ${age} 天未改</span>` : `改密于 ${age} 天前`}</span>
+      <span class="hint">${!v.password ? '还没填密码，只记了账号' : age === null ? '未记录改密时间' : age > 180 ? `<span style="color:var(--amber)">已 ${age} 天未改</span>` : `改密于 ${age} 天前`}${v.createdAt ? ' · 建于 ' + esc(String(v.createdAt).slice(0, 10)) : ''}</span>
       <span class="row">
         <button class="icon-btn" data-act="edit"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button>
         <button class="icon-btn danger" data-act="del"><svg viewBox="0 0 24 24"><path d="M5 7h14M9 7V5h6v2M7 7l1 13h8l1-13"/></svg></button>
