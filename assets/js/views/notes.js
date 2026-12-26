@@ -24,6 +24,12 @@ let sortMode = 'time';
 
 const srcKey = () => (source ? source.key : '');
 
+/* 有未保存改动时标题栏加一个圆点，切去别的标签页也不会忘 */
+function markDirty(flag) {
+  dirty = !!flag;
+  document.title = dirty ? '• 个人工作台' : '个人工作台';
+}
+
 /* 文件名只用安全字符：非法符号、路径分隔、连续点号都替换掉 */
 const sanitize = s => String(s)
   .replace(/[\\/:*?"<>|\n\r\t]/g, '_')
@@ -314,7 +320,7 @@ async function openFile(f, section) {
 
   findText = ''; findHits = []; findIdx = -1;   // 换了篇笔记，上一条的命中位置不再有意义
   text = draftText || res.text;
-  dirty = !!draftText;          // 恢复草稿后必须保持"未保存"，否则保存按钮一直灰着
+  markDirty(!!draftText);       // 恢复草稿后必须保持"未保存"，否则保存按钮一直灰着
   modified = res.modified;
   current = f;
   mode = 'read';
@@ -357,7 +363,7 @@ async function doSave() {
     );
     if (!ok) { toast('已取消保存，未改动任何文件', 'warn'); return; }
     const force = await source.save(current, text, null);
-    if (force.ok) { modified = force.modified; dirty = false; draftClear(current.path); toast('已保存', 'ok'); render(); }
+    if (force.ok) { modified = force.modified; markDirty(false); draftClear(current.path); toast('已保存', 'ok'); render(); }
     return;
   }
   modified = r.modified;
@@ -962,7 +968,7 @@ function sync() {
   const ta = document.querySelector('#mdCode');
   if (!ta) return;
   text = ta.value;
-  dirty = true;
+  markDirty(true);
   draftSave();
   const b = document.querySelector('#btnSave');
   if (b) { b.disabled = false; b.classList.add('primary'); }
@@ -1150,7 +1156,7 @@ function wire() {
     try {
       const rel = await trashSafe(target);
       if (!rel) return;                      // 用户没选目录 / 取消了
-      dirty = false;
+      markDirty(false);
       draftClear(target.path);
       if (current && current.path === target.path) { current = null; text = ''; mode = 'read'; }
       await loadFiles();
