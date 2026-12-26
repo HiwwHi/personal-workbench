@@ -1,5 +1,5 @@
 import * as store from '../lib/store.js';
-import { esc, uid, modal, toast, confirmBox, copyText, today, download } from '../lib/ui.js';
+import { esc, uid, modal, toast, confirmBox, copyText, today, download, dateAdd } from '../lib/ui.js';
 
 const INBOX = '收件箱';
 
@@ -7,6 +7,7 @@ export const meta = { key: 'jots', title: '随手记', sub: '想到就记，回�
 
 let q = '';
 let showArchived = false;
+let jotRange = '';            // 全部 / 今天 / 近 7 天
 let tagFilter = '';
 
 function jots() { return store.load().jots; }
@@ -132,7 +133,10 @@ export function mount(root) {
   const kw = q.toLowerCase();
   const list = all.filter(j =>
     (!tagFilter || (j.tags || []).includes(tagFilter)) &&
-    (!kw || String(j.text || '').toLowerCase().includes(kw)));
+    (!kw || String(j.text || '').toLowerCase().includes(kw)) &&
+    (!jotRange || (jotRange === 'today'
+      ? String(j.createdAt || '').slice(0, 10) === today()
+      : String(j.createdAt || '') >= dateAdd(-6))));
   const sorted = list.slice().sort((a, b) =>
     ((b.pinned ? 1 : 0) - (a.pinned ? 1 : 0)) ||
     String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
@@ -157,6 +161,9 @@ export function mount(root) {
       </div>
     </div>
 
+    <div class="row wrap mb8" style="gap:6px">
+      ${[['','全部时间'],['today','今天'],['7d','近 7 天']].map(([v,label]) => `<span class="tag ${jotRange === v ? 'blue' : ''}" data-range="${v}" style="cursor:pointer">${label}</span>`).join('')}
+    </div>
     ${tags.length ? `<div class="row wrap mb12" style="gap:6px">
       <span class="hint">标签：</span>
       ${tags.map(t => `<span class="tag ${tagFilter === t ? 'blue' : ''}" data-tag="${esc(t)}" style="cursor:pointer">#${esc(t)}</span>`).join('')}
@@ -200,6 +207,7 @@ export function mount(root) {
     requestAnimationFrame(() => { const n = document.querySelector('#jq'); if (n) n.focus(); });
   });
   root.querySelector('#jtoggle').addEventListener('click', () => { showArchived = !showArchived; mount(root); });
+  root.querySelectorAll('[data-range]').forEach(el => el.addEventListener('click', () => { jotRange = el.dataset.range; mount(root); }));
 
   // 点标签 = 把搜索框设成这个标签
   root.querySelectorAll('[data-tagfilter]').forEach(el => el.addEventListener('click', e => {
