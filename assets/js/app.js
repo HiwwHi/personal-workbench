@@ -156,6 +156,7 @@ async function buildIndex() {
   return items;
 }
 
+let recentQueries = [];   // 最近搜过的词（最多 5 个，存在设置里）
 let indexCache = null;      // 上次建好的搜索索引：先秒开，再后台重建
 
 function openPalette() {
@@ -170,6 +171,13 @@ function openPalette() {
   let cur = 0;
   // 隐私模式下别把「随手记」这个入口摆出来——点进去也会被弹回首页
   const quick = store.settings().privacy ? QUICK.filter(i => !i.sensitive) : QUICK;
+  recentQueries = store.settings().recentSearch || [];
+  const rememberQuery = q => {
+    const t = String(q || '').trim();
+    if (!t) return;
+    recentQueries = [t, ...recentQueries.filter(x => x !== t)].slice(0, 5);
+    store.setSetting('recentSearch', recentQueries);
+  };
 
   if (indexCache) { index = indexCache; paint(''); }
   buildIndex().then(items => {
@@ -183,6 +191,16 @@ function openPalette() {
 
   function paint(q) {
     const hay = q.toLowerCase();
+    const recentBox = $('#paletteRecent');
+    if (!hay && recentQueries.length) {
+      recentBox.hidden = false;
+      recentBox.innerHTML = '<span class="hint">最近搜过：</span>' + recentQueries.map(t => `<span class="tag" data-recentq="${esc(t)}" style="cursor:pointer">${esc(t)}</span>`).join('');
+      recentBox.querySelectorAll('[data-recentq]').forEach(el => el.addEventListener('click', () => {
+        input.value = el.dataset.recentq;
+        paint(input.value);
+        input.focus();
+      }));
+    } else recentBox.hidden = true;
     const res = hay
       ? index.filter(i => [i.kind, i.title, i.path, i.body || ''].join(' ').toLowerCase().includes(hay)).slice(0, 40)
       : quick;
@@ -210,6 +228,7 @@ function openPalette() {
   function openResult(n) {
     const i = rows[n];
     if (!i) return;
+    rememberQuery(input.value);
     if (i.act === 'shortcuts') { close(); shortcutsModal(); return; }
     if (i.slot) {
       store.setSetting('notesSlot', i.slot);
@@ -235,6 +254,8 @@ function openPalette() {
     else if (e.key === 'ArrowUp') { e.preventDefault(); cur = Math.max(cur - 1, 0); mark(); }
     else if (e.key === 'Enter') { e.preventDefault(); openResult(cur); }
     else if (e.key === 'Escape') close();
+    else if (e.key === 'End') { e.preventDefault(); cur = Math.max(0, list.children.length - 1); mark(); }
+    else if (e.key === 'Home') { e.preventDefault(); cur = 0; mark(); }
   };
   $('#paletteMask').onclick = close;
   box._once = true;
