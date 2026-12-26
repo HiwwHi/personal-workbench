@@ -1036,7 +1036,16 @@ function wire() {
       f = hit();
       if (!f) {
         await switchSlot(from);
-        toast('两个笔记库里都没有《' + n + '》', 'warn');
+        const ok = await confirmBox('新建这篇笔记？',
+          `两个笔记库里都没有《${n}》。要现在新建一篇同名笔记吗？`, '新建');
+        if (!ok) return;
+        try {
+          await source.create(n, '# ' + n + '\n\n');
+          await loadFiles();
+          const nf = files.find(x => x.name === sanitize(n) + '.md' || x.name === n || x.path === n);
+          if (nf) await openFile(nf);
+          else toast('已新建，刷新一下列表', 'ok');
+        } catch (e) { toast('新建失败：' + ((e && e.message) || e), 'warn'); }
         return;
       }
     }
