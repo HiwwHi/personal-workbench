@@ -1232,6 +1232,7 @@ function wire() {
       const map = { b: 'bold', i: 'italic', h: 'h', e: 'code', k: 'link' };
       if (map[k]) { e.preventDefault(); applyMarkdown(map[k]); }
       if (k === 's') { e.preventDefault(); doSave(); }
+      if (k === 'enter' && !e.shiftKey) { e.preventDefault(); doSave(); }   // Ctrl+Enter 快速保存
     });
   }
 
