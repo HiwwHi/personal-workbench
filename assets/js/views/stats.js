@@ -43,6 +43,7 @@ export function mount(root) {
   const todoN = all.filter(x => !M.isDone(x.task, t0) && !M.restsOn(x.task, t0) && x.task.due && x.task.due <= t0).length;
   const overN = all.filter(x => x.task.repeat === 'none' && !M.isDone(x.task, t0) && x.task.due && x.task.due < t0).length;
 
+  const newWeek = all.filter(x => x.task.createdAt && x.task.createdAt >= dateAdd(-6)).length;
   const days = lastNDays(range, 0, all);
   const max = Math.max(1, ...days.map(x => x.n));
   const sumRange = days.reduce((a, b) => a + b.n, 0);
@@ -94,7 +95,7 @@ export function mount(root) {
         <div style="display:flex;align-items:flex-end;gap:3px;height:110px">
           ${days.map(x => `<i data-day="${esc(x.d)}" title="${esc(x.d)} · ${x.n} 项（点开看明细）" style="cursor:pointer;flex:1;height:${Math.round(x.n / max * 100)}%;min-height:2px;background:var(--green);opacity:${x.n ? 0.85 : 0.15};border-radius:2px"></i>`).join('')}
         </div>
-        <div class="hint mt6">合计 <b>${sumRange}</b> 项 · 单日最高 <b>${max}</b> 项 · 平均每天 <b>${days.length ? (sumRange / days.length).toFixed(1) : 0}</b> 项 · 近 ${range} 天学习打卡 <b>${studyDays}</b> 天</div>
+        <div class="hint mt6">合计 <b>${sumRange}</b> 项 · 单日最高 <b>${max}</b> 项 · 平均每天 <b>${days.length ? (sumRange / days.length).toFixed(1) : 0}</b> 项 · 近 7 天新增 <b>${newWeek}</b> 项 · 近 ${range} 天学习打卡 <b>${studyDays}</b> 天</div>
         <div class="hint mt6">最近 7 天完成 <b>${cur7}</b> 项，此前 7 天 <b>${prev7}</b> 项${deltaText}</div>
       </div>
 
