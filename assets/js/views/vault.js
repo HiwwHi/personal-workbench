@@ -4,6 +4,7 @@ import { esc, uid, modal, toast, confirmBox, copyText, today, rerender } from '.
 export const meta = { key: 'vault', title: '账号密码', sub: '明文保存在本机，请勿外传备份文件' };
 
 let filter = { group: '', q: '' };   // group 空字符串表示"还没初始化"，挂载时从设置里读
+let onlyIssue = '';                  // 安全检查快捷筛选：weak / dup / old
 
 function items() { return store.load().vault; }
 
@@ -218,6 +219,12 @@ export function mount(root) {
     if (!filter.q) return true;
     const q = filter.q.toLowerCase();
     return [v.title, v.account, v.url, v.note, v.group].some(x => (x || '').toLowerCase().includes(q));
+  }).filter(v => {
+    if (!onlyIssue) return true;
+    const tags = (chk.issues.get(v.id) || []).map(x => x.text);
+    if (onlyIssue === 'weak') return tags.some(t => t.startsWith('弱·'));
+    if (onlyIssue === 'dup') return tags.some(t => t === '重复使用');
+    return tags.some(t => t.includes('天未换'));
   });
   const newest = all.map(v => String(v.updatedAt || v.createdAt || '')).filter(Boolean).sort().pop() || '';
   const countOf = g => (g === '全部' ? all.length : all.filter(v => (v.group || '未分组') === g).length);
@@ -246,8 +253,8 @@ export function mount(root) {
       <span class="hint" style="align-self:center">共 ${all.length} 条 · 最近更新 ${esc(newest || '—')}</span>
     </div>` : ''}
     ${all.length ? `<div class="hint mb12">安全检查：${flagTotal
-      ? `<b>${chk.weak}</b> 个弱密码 · <b>${chk.dup}</b> 个重复使用 · <b>${chk.old}</b> 个超过 ${OLD_DAYS} 天未改`
-      : '没发现明显问题（弱密码 / 重复使用 / 长期未换）'}</div>` : ''}
+      ? `<span class="${onlyIssue === 'weak' ? 'tag red' : ''}" data-issue="weak" style="cursor:pointer"><b>${chk.weak}</b> 个弱密码</span> · <span class="${onlyIssue === 'dup' ? 'tag red' : ''}" data-issue="dup" style="cursor:pointer"><b>${chk.dup}</b> 个重复使用</span> · <span class="${onlyIssue === 'old' ? 'tag amber' : ''}" data-issue="old" style="cursor:pointer"><b>${chk.old}</b> 个超过 ${OLD_DAYS} 天未改</span>`
+      : '没发现明显问题（弱密码 / 重复使用 / 长期未换）'}${onlyIssue ? ' · <span class="tag blue" data-issue="" style="cursor:pointer">显示全部</span>' : ''}</div>` : ''}
     ${list.length ? `<div class="grid grid-cards">${list.map(v => cardHTML(v, reveal, chk.issues)).join('')}</div>`
       : `<div class="card"><div class="empty">${all.length ? '没有匹配的条目' : '还没有保存任何账号，点右上角新增'}</div></div>`}
     <div class="hint mt12">密码在本机明文存储、默认打码显示。点「保存备份」导出的 JSON 里密码同样是明文，请妥善保管。</div>
@@ -268,6 +275,10 @@ export function mount(root) {
     const n = root.querySelector('#vq');
     if (n) { n.focus(); n.setSelectionRange(p, p); }
   });
+  root.querySelectorAll('[data-issue]').forEach(el => el.addEventListener('click', () => {
+    onlyIssue = el.dataset.issue || '';
+    mount(root);
+  }));
   root.querySelectorAll('[data-gchip]').forEach(el => el.addEventListener('click', () => {
     filter.group = el.dataset.gchip;
     store.setSetting('vaultGroup', filter.group);
