@@ -383,6 +383,7 @@ export function mount(root) {
     if (!(await confirmBox('全部标记完成', `把《${p.name}》里 ${pending.length} 个未完成任务都标记为完成？`, '全部完成'))) return;
     store.update(st => {
       const pr = st.projects.find(x => x.id === p.id);
+      if (!pr) return;               // 确认期间项目被删了
       (pr.tasks || []).forEach(t => {
         if (M.isDone(t) || M.restsOn(t, d)) return;
         t.history = t.history || [];
