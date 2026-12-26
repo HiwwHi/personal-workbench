@@ -1106,6 +1106,25 @@ function wire() {
     toast('已切换到内置笔记库', 'ok');
   }));
 
+  const bdir = root.querySelector('#btnNewDir');
+  if (bdir) bdir.addEventListener('click', () => modal({
+    title: '新建子文件夹', okText: '创建',
+    body: `<label class="field"><span>文件夹名</span><input type="text" data-f="dir" placeholder="例：项目归档"></label>
+      <div class="hint">建在当前笔记根目录下，之后可以用 VSCode 或资源管理器往里放 md。</div>`,
+    onOk(body) {
+      const name = sanitize(body.querySelector('[data-f="dir"]').value);
+      (async () => {
+        try {
+          await fsa.createDir(slot, '', name);
+          await loadFiles();
+          render();
+          toast('已创建文件夹「' + name + '」', 'ok');
+        } catch (e) { toast('创建失败：' + ((e && e.message) || e), 'warn'); }
+      })();
+      return true;
+    }
+  }));
+
   const bSort = root.querySelector('#btnSortMode');
   if (bSort) bSort.addEventListener('click', () => {
     sortMode = sortMode === 'name' ? 'time' : 'name';

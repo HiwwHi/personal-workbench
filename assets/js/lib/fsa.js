@@ -323,6 +323,13 @@ export async function renameFile(file, newName) {
   return newName;
 }
 
+export async function createDir(slot, parentPath, name) {
+  const root = await restoreDir(slot);
+  if (!root) throw new NoRuntimeError();
+  const parent = parentPath ? await resolvePath(root, parentPath) : root;
+  return parent.getDirectoryHandle(name, { create: true });
+}
+
 export async function createFile(slot, parentPath, name, content) {
   const root = await restoreDir(slot);
   if (!root) throw new Error('笔记文件夹未连接');
