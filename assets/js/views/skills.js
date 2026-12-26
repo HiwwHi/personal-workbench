@@ -87,9 +87,11 @@ function edit(id, done) {
   });
 }
 
+const lastInputs = {};       // 本次会话里每个 Skill 上次填的参数，连续跑同一个 Skill 省得重敲
+
 function runModal(s, done) {
   const vals = {};
-  (s.inputs || []).forEach(i => vals[i.name] = '');
+  (s.inputs || []).forEach(i => vals[i.name] = (lastInputs[s.id] || {})[i.name] || '');
   const m = modal({
     title: '执行 · ' + s.name, wide: true, okText: '复制完整指令给 AI',
     done,
@@ -117,6 +119,7 @@ function runModal(s, done) {
       </div>`,
     onOk(body) {
       body.querySelectorAll('[data-in]').forEach(inp => vals[inp.dataset.in] = inp.value);
+      lastInputs[s.id] = Object.assign({}, vals);
       const txt = PREFACE + toSkillMd(s) + '\n## 本次输入\n' +
         Object.entries(vals).map(([k, v]) => `- ${k}：${v || '（未填）'}`).join('\n') +
         '\n\n请按上面的步骤执行，并把结果按「输出模板」生成出来给我确认。';
