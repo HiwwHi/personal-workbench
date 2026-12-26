@@ -146,13 +146,14 @@ function taskRow(x, showPrj = true, forDate = '') {
     : t.repeat === 'weekday' ? ' · 每个工作日'
       : t.repeat === 'daily' ? ' · 每日重复' : '';
   const overNow = t.repeat === 'none' && t.due && t.due < date && !done;
+  const overDays = overNow ? Math.max(1, Math.round((Date.parse(date + 'T00:00:00') - Date.parse(t.due + 'T00:00:00')) / 86400000)) : 0;
   return `<div class="list-item ${overNow ? 'is-over' : ''}" draggable="true" data-prj="${esc(x.project.id)}" data-task="${esc(t.id)}" title="可以拖到上面的项目卡片里换项目">
     <i class="check ${done ? 'on' : ''}" data-prj="${esc(x.project.id)}" data-task="${esc(t.id)}"${forDate ? ` data-date="${forDate}"` : ''}></i>
     <div class="grow">
       <div class="${done ? 'done-text' : ''}">${t.priority === 'high' ? '<span class="tag red">重要</span> ' : ''}${esc(t.title)}</div>
       <div class="hint">
         ${showPrj ? esc(x.project.name) + ' · ' : ''}${x.module ? esc(x.module.name) + ' · 对接 ' + (x.module.owner ? esc(x.module.owner) : '未指定') : '未指定模块'}
-        ${t.due ? ` · <span${overNow ? ' style="color:var(--red)"' : ''}>${esc(relDate(t.due))}</span>` : ' · 待安排'}
+        ${t.due ? ` · <span${overNow ? ' style="color:var(--red)"' : ''}>${esc(relDate(t.due))}${overDays ? '（' + overDays + ' 天）' : ''}</span>` : ' · 待安排'}
         ${rep}
         ${t.createdAt ? ' · 建于 ' + esc(t.createdAt) : ''}
       </div>
