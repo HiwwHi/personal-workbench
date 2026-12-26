@@ -158,6 +158,7 @@ function taskRow(x, showPrj = true, forDate = '') {
       </div>
     </div>
     <span class="actions">
+      ${t.repeat === 'none' && t.due && t.due !== today() ? `<button class="btn-ghost sm" data-today="${esc(x.project.id)}:${esc(t.id)}" title="把截止日改到今天">挪到今天</button>` : ''}
       <button class="icon-btn" data-edit="${esc(x.project.id)}:${esc(t.id)}"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button>
       <button class="icon-btn danger" data-del="${esc(x.project.id)}:${esc(t.id)}"><svg viewBox="0 0 24 24"><path d="M5 7h14M9 7V5h6v2M7 7l1 13h8l1-13"/></svg></button>
     </span>
@@ -486,6 +487,17 @@ export function mount(root) {
   root.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => {
     const [p, t2] = b.dataset.edit.split(':'); editTask(p, t2, null, () => mount(root));
   }));
+  root.querySelectorAll('[data-today]').forEach(b => b.addEventListener('click', () => {
+    const [pid, tid] = b.dataset.today.split(':');
+    store.update(d => {
+      const pr = d.projects.find(p => p.id === pid);
+      const tk = pr && (pr.tasks || []).find(x => x.id === tid);
+      if (tk) tk.due = today();
+    });
+    toast('截止日已改到今天', 'ok');
+    mount(root);
+  }));
+
   root.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', async () => {
     const [p, t2] = b.dataset.del.split(':');
     if (await confirmBox('删除任务', '确定删除这条任务？')) {
