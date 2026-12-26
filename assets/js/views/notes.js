@@ -808,6 +808,7 @@ function render() {
           <div class="row mt6">
             <button class="btn sm" id="btnNew">+ 新建笔记</button>
             <button class="btn sm" id="btnRefresh">刷新</button>
+            ${srcKey() === 'fsa' ? '<button class="btn sm" id="btnNewDir" title="在笔记根目录下新建子文件夹">+ 文件夹</button>' : ''}
             <button class="btn sm" id="btnSortMode" title="切换排序方式">${sortMode === 'name' ? '按名称' : '按时间'}</button>
           </div>
           ${srcKey() !== 'fsa' ? `<div class="hint mt6">现在是<b>${srcKey() === 'mem' ? '内置' : '未连接'}</b>模式${fsa.supported() ? '' : '（当前浏览器不支持文件夹直连，请用 Chrome / Edge）'}</div>
@@ -1104,6 +1105,13 @@ function wire() {
     await loadFiles(); render();
     toast('已切换到内置笔记库', 'ok');
   }));
+
+  const bSort = root.querySelector('#btnSortMode');
+  if (bSort) bSort.addEventListener('click', () => {
+    sortMode = sortMode === 'name' ? 'time' : 'name';
+    store.setSetting('notesSort', sortMode);
+    render();
+  });
 
   const bn = root.querySelector('#btnNew');
   if (bn) bn.addEventListener('click', () => {
