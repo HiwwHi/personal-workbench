@@ -340,7 +340,12 @@ export async function createFile(slot, parentPath, name, content) {
 
 export async function moveToTrash(slot, file) {
   const content = await (await file.handle.getFile()).text();
-  const name = (SLOT_LABEL[slot] || slot) + '__' + file.path.replace(/\//g, '__');
+  // 回收站文件名直接用路径拼的，含冒号 / 星号 / 过长路径时 Windows 会写失败；
+  // 净化后再写，保证先落副本再删原文件
+  const name = ((SLOT_LABEL[slot] || slot) + '__' + file.path.replace(/\//g, '__'))
+    .replace(/[\\:*?"<>|\r\n\t]/g, '_')
+    .replace(/\.{2,}/g, '.')
+    .slice(0, 120);
   const rel = await writeRuntime('回收站', name, content);
   await file.handle.remove();
   return rel;
