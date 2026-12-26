@@ -9,7 +9,7 @@ function ruleForm(r) {
   return `
     <label class="field"><span>提醒名称</span><input type="text" data-f="name" value="${esc(r.name || '')}" placeholder="例：喝水"></label>
     <div class="grid grid-2">
-      <label class="field"><span>间隔（分钟）</span><input type="number" data-f="interval" value="${esc(r.interval || 30)}"></label>
+      <label class="field"><span>间隔（分钟）</span><input type="number" data-f="interval" min="1" max="1440" value="${esc(r.interval || 30)}"></label>
       <label class="field"><span>是否在用</span>
         <select data-f="enabled">
           <option value="1" ${r.enabled === false ? '' : 'selected'}>启用</option>
@@ -134,7 +134,7 @@ export function mount(root) {
         store.update(st => {
           const t = st.health.rules.find(x => x.id === r.id);
           if (t) Object.assign(t, {
-            name: g('name').trim(), interval: Math.max(1, Number(g('interval')) || 30),
+            name: g('name').trim(), interval: Math.min(1440, Math.max(1, Math.round(Number(g('interval')) || 30))),
             enabled: g('enabled') === '1', msg: g('msg').trim()
           });
         });
@@ -158,7 +158,7 @@ export function mount(root) {
         if (!g('name').trim()) { toast('请填写名称', 'warn'); return false; }
         store.update(st => {
           st.health.rules.push({
-            id: uid(), name: g('name').trim(), interval: Math.max(1, Number(g('interval')) || 30),
+            id: uid(), name: g('name').trim(), interval: Math.min(1440, Math.max(1, Math.round(Number(g('interval')) || 30))),
             enabled: g('enabled') === '1', msg: g('msg').trim()
           });
         });
