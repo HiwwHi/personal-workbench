@@ -118,7 +118,8 @@ export function importAll(json) {
     } else if (DEFAULT[k] && typeof DEFAULT[k] === 'object') {
       if (v && typeof v === 'object' && !Array.isArray(v)) safe[k] = v;
     } else {
-      safe[k] = v;
+      // 标量字段类型不对就丢掉（比如 settings 被换成一个字符串，deepMerge 后会让整页崩）
+      if (v !== null && v !== undefined && typeof v === typeof DEFAULT[k]) safe[k] = v;
     }
   }
   cache = deepMerge(DEFAULT, safe);
