@@ -34,7 +34,7 @@ export function mount(root) {
   const goalSum = Math.max(1, G.water + G.move + G.eye);
   const spark = [6, 5, 4, 3, 2, 1, 0].map(i => {
     const ds = dateAdd(-i);
-    const l = (d.health.logs || {})[ds] || {};
+    const l = (d.logs || {})[ds] || {};
     const n = (Number(l.water) || 0) + (Number(l.move) || 0) + (Number(l.eye) || 0);
     const h = Math.min(100, Math.round(n / goalSum * 100));
     return `<i title="${ds} · ${n} 次" style="display:block;flex:1;height:${Math.max(6, h)}%;background:var(--green);opacity:${n ? .8 : .15};border-radius:2px"></i>`;
