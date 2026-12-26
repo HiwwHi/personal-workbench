@@ -588,6 +588,7 @@ export async function mount(root) {
         <div class="kv"><span class="k">运行方式</span><span class="v">本地服务 ${esc(location.origin)}（只监听本机）</span></div>
         <div class="kv"><span class="k">技术栈</span><span class="v">原生 ES module + CSS 变量，无框架、无构建</span></div>
         <div class="kv"><span class="k">数据存储</span><span class="v">localStorage['wb.data.v1']（按 origin 隔离）</span></div>
+        <div class="kv"><span class="k">本地存储键</span><span class="v"><code>wb.data.v1</code> 主数据 · <code>wb.active.v1</code> 今日活跃时长 · <code>settings.recentSearch</code> 最近搜索词</span></div>
         <div class="kv"><span class="k">目录句柄</span><span class="v">IndexedDB 'wb-notes-fs'</span></div>
         <div class="kv"><span class="k">笔记源</span><span class="v">工作：${esc(workName || '未连接')} ｜ 知识：${esc(knowName || '未连接')}</span></div>
         <div class="kv"><span class="k">中间文件</span><span class="v">${esc(rtName || '未设置')}</span></div>
