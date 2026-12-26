@@ -121,12 +121,12 @@ export function mount(root) {
     const todayMin = checked ? (Number(s.checkins[t].minutes) || 0) : 0;
     const dayPct = Math.min(100, Math.round(todayMin / goalMin * 100));
     const over = s.deadline && s.deadline < t;
-    return `<div class="card" data-sid="${s.id}">
+    return `<div class="card" data-sid="${esc(s.id)}">
         <div class="row-between">
           <div class="card-title">${esc(s.name)}${(s.stages || []).length && done === s.stages.length ? ' <span class="tag green">阶段全部完成</span>' : ''}</div>
           <span class="row">
-            <button class="icon-btn" data-sedit="${s.id}"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button>
-            <button class="icon-btn danger" data-sdel="${s.id}"><svg viewBox="0 0 24 24"><path d="M5 7h14M9 7V5h6v2M7 7l1 13h8l1-13"/></svg></button>
+            <button class="icon-btn" data-sedit="${esc(s.id)}"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button>
+            <button class="icon-btn danger" data-sdel="${esc(s.id)}"><svg viewBox="0 0 24 24"><path d="M5 7h14M9 7V5h6v2M7 7l1 13h8l1-13"/></svg></button>
           </span>
         </div>
         <div class="hint mb8">${s.deadline
@@ -137,7 +137,7 @@ export function mount(root) {
         <div class="stack mt12">
           ${(s.stages || []).map(st => `
             <div class="list-item" style="padding:4px 6px;margin-left:-6px">
-              <i class="check ${st.done ? 'on' : ''}" data-stage="${st.id}"></i>
+              <i class="check ${st.done ? 'on' : ''}" data-stage="${esc(st.id)}"></i>
               <span class="${st.done ? 'done-text' : ''}">${esc(st.name)}</span>
             </div>`).join('') || '<div class="hint">还没拆分阶段，点右上角编辑可以添加</div>'}
         </div>
@@ -145,7 +145,7 @@ export function mount(root) {
           <span class="tag ${checked ? (dayPct >= 100 ? 'green' : '') : ''}" title="${checked && s.checkins[t].note ? esc(s.checkins[t].note) : ''}">
             ${checked ? `今日 ${todayMin}/${goalMin} 分钟${s.checkins[t].note ? ' · ' + esc(String(s.checkins[t].note).slice(0, 12)) : ''}` : '今天还没打卡'}
           </span>
-          <button class="btn sm ${checked ? '' : 'green'}" data-ci="${s.id}">${checked ? '补记' : '打卡'}</button>
+          <button class="btn sm ${checked ? '' : 'green'}" data-ci="${esc(s.id)}">${checked ? '补记' : '打卡'}</button>
         </div>
         ${checked ? `<div class="progress mt6" style="height:4px" title="今日 ${todayMin} / 目标 ${goalMin} 分钟"><i style="width:${dayPct}%"></i></div>` : ''}
       </div>`;
