@@ -205,6 +205,13 @@ function calHtml() {
 }
 
 /* 首页的「已逾期」卡片点进来时用：直接进任务页并只看逾期 */
+/* 首页的「未来 7 天」点进来时用：直接到近期视图 */
+export function showUpcoming() {
+  tab = 'upcoming';
+  prjFilter = '';
+  onlyOver = false;
+}
+
 export function showOverdue() {
   onlyOver = true;
   tab = 'today';
