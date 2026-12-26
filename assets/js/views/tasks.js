@@ -353,7 +353,8 @@ export function mount(root) {
       const pid = card.dataset.pid;
       const raw = String(e.dataTransfer.getData('text/plain') || '');
       const [fromId, taskId] = raw.split(':');
-      if (!pid || !fromId || !taskId || fromId === pid) return;
+      if (!pid || !fromId || !taskId) return;
+      if (fromId === pid) { toast('这个任务已经在该项目里了'); return; }
       let moved = '';
       store.update(d => {
         const from = d.projects.find(p => p.id === fromId);
