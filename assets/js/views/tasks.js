@@ -144,8 +144,8 @@ function taskRow(x, showPrj = true, forDate = '') {
     : t.repeat === 'weekday' ? ' · 每个工作日'
       : t.repeat === 'daily' ? ' · 每日重复' : '';
   const overNow = t.repeat === 'none' && t.due && t.due < date && !done;
-  return `<div class="list-item ${overNow ? 'is-over' : ''}" draggable="true" data-prj="${x.project.id}" data-task="${t.id}" title="可以拖到上面的项目卡片里换项目">
-    <i class="check ${done ? 'on' : ''}" data-prj="${x.project.id}" data-task="${t.id}"${forDate ? ` data-date="${forDate}"` : ''}></i>
+  return `<div class="list-item ${overNow ? 'is-over' : ''}" draggable="true" data-prj="${esc(x.project.id)}" data-task="${esc(t.id)}" title="可以拖到上面的项目卡片里换项目">
+    <i class="check ${done ? 'on' : ''}" data-prj="${esc(x.project.id)}" data-task="${esc(t.id)}"${forDate ? ` data-date="${forDate}"` : ''}></i>
     <div class="grow">
       <div class="${done ? 'done-text' : ''}">${t.priority === 'high' ? '<span class="tag red">重要</span> ' : ''}${esc(t.title)}</div>
       <div class="hint">
@@ -156,8 +156,8 @@ function taskRow(x, showPrj = true, forDate = '') {
       </div>
     </div>
     <span class="actions">
-      <button class="icon-btn" data-edit="${x.project.id}:${t.id}"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button>
-      <button class="icon-btn danger" data-del="${x.project.id}:${t.id}"><svg viewBox="0 0 24 24"><path d="M5 7h14M9 7V5h6v2M7 7l1 13h8l1-13"/></svg></button>
+      <button class="icon-btn" data-edit="${esc(x.project.id)}:${esc(t.id)}"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button>
+      <button class="icon-btn danger" data-del="${esc(x.project.id)}:${esc(t.id)}"><svg viewBox="0 0 24 24"><path d="M5 7h14M9 7V5h6v2M7 7l1 13h8l1-13"/></svg></button>
     </span>
   </div>`;
 }
@@ -300,16 +300,16 @@ export function mount(root) {
     // 这个项目里已经超过截止日、还没做的（重复任务按周期滚，不算逾期）
     const pOver = (p.tasks || []).filter(x => x.repeat === 'none' && !x.done && x.due && x.due < t).length;
     const pDue = (p.tasks || []).filter(x => x.repeat === 'none' && !x.done && x.due === t).length;
-    return `<div class="card" data-pid="${p.id}" style="padding:13px 14px">
+    return `<div class="card" data-pid="${esc(p.id)}" style="padding:13px 14px">
           <div class="row-between">
             <div class="row">
               <div class="card-title">${esc(p.name)}</div>
               ${pDue ? `<span class="tag blue">今日 ${pDue}</span>` : ''}
-              ${pOver ? `<span class="tag red" data-pover="${p.id}" style="cursor:pointer" title="只看这个项目的逾期任务">逾期 ${pOver}</span>` : ''}
+              ${pOver ? `<span class="tag red" data-pover="${esc(p.id)}" style="cursor:pointer" title="只看这个项目的逾期任务">逾期 ${pOver}</span>` : ''}
             </div>
             <span class="row">
-              <button class="icon-btn" data-pedit="${p.id}"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button>
-              <button class="icon-btn danger" data-pdel="${p.id}"><svg viewBox="0 0 24 24"><path d="M5 7h14M9 7V5h6v2M7 7l1 13h8l1-13"/></svg></button>
+              <button class="icon-btn" data-pedit="${esc(p.id)}"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button>
+              <button class="icon-btn danger" data-pdel="${esc(p.id)}"><svg viewBox="0 0 24 24"><path d="M5 7h14M9 7V5h6v2M7 7l1 13h8l1-13"/></svg></button>
             </span>
           </div>
           <div class="hint mb8">${p.desc ? esc(p.desc) + ' · ' : ''}${p.owner ? '负责人 ' + esc(p.owner) : ''}${p.due ? ' · 截止 ' + esc(p.due) : ''}</div>
@@ -317,9 +317,9 @@ export function mount(root) {
           <div class="row-between mt6">
             <span class="hint">${(p.tasks || []).filter(t => M.isDone(t)).length}/${(p.tasks || []).length} 项完成</span>
             <span class="row" style="gap:4px">
-              <button class="btn-ghost sm" data-pdone="${p.id}">全部完成</button>
-              <button class="btn-ghost sm" data-pclear="${p.id}">清除已完成</button>
-              <button class="btn-ghost sm" data-tadd="${p.id}">+ 任务</button>
+              <button class="btn-ghost sm" data-pdone="${esc(p.id)}">全部完成</button>
+              <button class="btn-ghost sm" data-pclear="${esc(p.id)}">清除已完成</button>
+              <button class="btn-ghost sm" data-tadd="${esc(p.id)}">+ 任务</button>
             </span>
           </div>
           ${(p.modules || []).length ? `<div class="mt12">${p.modules.map(m => `<span class="tag blue" style="margin:2px 4px 2px 0">${esc(m.name)} · ${esc(m.owner || '未指定')}</span>`).join('')}</div>` : ''}
