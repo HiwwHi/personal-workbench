@@ -904,6 +904,13 @@ function wire(root) {
       return;
     }
     if (!files.length) { toast('还没有自动备份', 'warn'); return; }
+    // 顺手读一遍算大小（最多 10 份，每份几十 KB），列出来才知道哪份最全
+    const sizes = await Promise.all(files.map(async n => {
+      try {
+        const { text } = await fsa.readRuntime(autobackup.SUB, n);
+        return Math.max(1, Math.round(new Blob([text]).size / 1024));
+      } catch { return 0; }
+    }));
     const m = modal({
       title: '从自动备份恢复', wide: true, okText: '关闭', cancelText: '关闭',
       body: `<div class="hint mb12">共 ${files.length} 份，都在「中间文件目录/${esc(autobackup.SUB)}/」。
@@ -914,7 +921,7 @@ function wire(root) {
       return `<div class="list-item">
             <div class="grow">
               <div style="font-size:12.5px">${t ? t.toLocaleString('zh-CN') : esc(n)}</div>
-              <div class="hint">${t ? esc(agoText(t)) + ' · ' : ''}${esc(n)}</div>
+              <div class="hint">${t ? esc(agoText(t)) + ' · ' : ''}${sizes[i] ? sizes[i] + ' KB · ' : ''}${esc(n)}</div>
             </div>
             <button class="btn sm" data-dl="${i}">下载</button>
             <button class="btn sm" data-restore="${i}">恢复这份</button>
