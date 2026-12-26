@@ -232,7 +232,8 @@ export function mount(root) {
   else if (sortBy === 'group') {
     list.sort((a, b) => String(a.group || '未分组').localeCompare(String(b.group || '未分组'), 'zh')
       || stampOf(b).localeCompare(stampOf(a)));   // 组内按最近更新，刚改过的排在前面
-  } else list.sort((a, b) => stampOf(b).localeCompare(stampOf(a)));   // 默认：最近改过的在前
+  } else if (sortBy === 'created') list.sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+  else list.sort((a, b) => stampOf(b).localeCompare(stampOf(a)));   // 默认：最近改过的在前
 
   root.innerHTML = `
     <div class="row-between mb12 wrap">
@@ -242,6 +243,7 @@ export function mount(root) {
           <option value="updated" ${sortBy === 'updated' ? 'selected' : ''}>最近更新</option>
           <option value="title" ${sortBy === 'title' ? 'selected' : ''}>按标题</option>
           <option value="group" ${sortBy === 'group' ? 'selected' : ''}>按分组</option>
+          <option value="created" ${sortBy === 'created' ? 'selected' : ''}>按创建时间</option>
         </select>
       </div>
       <div class="row">
