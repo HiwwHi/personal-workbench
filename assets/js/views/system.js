@@ -356,7 +356,7 @@ export async function mount(root) {
         <input type="text" id="themeQ" placeholder="搜索主题名（共 ${THEMES.length} 套）" class="mb12" style="max-width:260px">
         ${THEME_GROUPS.map(g => `
           <div class="theme-sec">
-            <div class="theme-sec-t">${g}系<span class="hint">${
+            <div class="theme-sec-t" data-fold="1" style="cursor:pointer" title="点击折叠/展开">${g}系<span class="hint">${
               g === '恬淡' ? '最淡，几乎无彩度，久看不累' :
               g === '清朗' ? '颜色更明确，辨识度高但仍柔和' : '深底，晚上或光线暗时用'
             }</span></div>
@@ -616,6 +616,11 @@ export async function mount(root) {
 }
 
 function wire(root) {
+  // 三组主题可以点击分组标题折叠，挑主题时不用一屏看 15 张
+  root.querySelectorAll('[data-fold]').forEach(el => el.addEventListener('click', () => {
+    el.closest('.theme-sec').classList.toggle('fold');
+  }));
+
   // 主题有 15 套，搜索只做 DOM 过滤：不重渲染，输入框焦点和滚动都不丢
   const tq = root.querySelector('#themeQ');
   if (tq) tq.addEventListener('input', () => {
