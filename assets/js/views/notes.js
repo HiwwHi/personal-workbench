@@ -720,6 +720,7 @@ function toolbarHTML() {
       ? `<i class="dirty-dot"></i>编辑中${dirty ? ' · 有未保存改动' : ''}`
       : '只读 · 任何修改都不会自动写入磁盘'}</span>
     <span class="hint" id="noteStat" title="按非空白字符数算，约 300 字 / 分钟">${statLine(text)}</span>
+    ${current && current.mtime ? `<span class="hint" title="文件最后修改时间：${new Date(current.mtime).toLocaleString('zh-CN')}">改于 ${timer(current.mtime)}</span>` : ''}
     <span class="grow"></span>
     <button class="btn sm" id="btnOutline">大纲</button>
     <button class="btn sm" id="btnFind" title="在本文中查找 Ctrl+F">查找</button>
