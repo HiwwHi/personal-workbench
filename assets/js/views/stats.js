@@ -1,6 +1,6 @@
 import * as store from '../lib/store.js';
 import * as M from '../lib/model.js';
-import { esc, dateAdd, rerender } from '../lib/ui.js';
+import { esc, dateAdd, rerender, modal } from '../lib/ui.js';
 
 export const meta = { key: 'stats', title: '数据统计', sub: '任务完成 · 项目进度 · 学习打卡' };
 
@@ -92,7 +92,7 @@ export function mount(root) {
           </span>
         </div>
         <div style="display:flex;align-items:flex-end;gap:3px;height:110px">
-          ${days.map(x => `<i title="${esc(x.d)} · ${x.n} 项" style="flex:1;height:${Math.round(x.n / max * 100)}%;min-height:2px;background:var(--green);opacity:${x.n ? 0.85 : 0.15};border-radius:2px"></i>`).join('')}
+          ${days.map(x => `<i data-day="${esc(x.d)}" title="${esc(x.d)} · ${x.n} 项（点开看明细）" style="cursor:pointer;flex:1;height:${Math.round(x.n / max * 100)}%;min-height:2px;background:var(--green);opacity:${x.n ? 0.85 : 0.15};border-radius:2px"></i>`).join('')}
         </div>
         <div class="hint mt6">合计 <b>${sumRange}</b> 项 · 单日最高 <b>${max}</b> 项 · 平均每天 <b>${days.length ? (sumRange / days.length).toFixed(1) : 0}</b> 项 · 近 ${range} 天学习打卡 <b>${studyDays}</b> 天</div>
         <div class="hint mt6">最近 7 天完成 <b>${cur7}</b> 项，此前 7 天 <b>${prev7}</b> 项${deltaText}</div>
@@ -120,6 +120,20 @@ export function mount(root) {
     range = Number(b.dataset.range) || 30;
     rerender(() => mount(root));
   }));
+  root.querySelectorAll('[data-day]').forEach(el => el.addEventListener('click', () => {
+    const day = el.dataset.day;
+    const hits = all.filter(x => {
+      const hs = (x.task.history || []).map(h => (typeof h === 'string' ? h : h.date));
+      return hs.includes(day) || (x.task.repeat === 'none' && x.task.done && String(x.task.doneAt || '').slice(0, 10) === day);
+    });
+    modal({
+      title: day + ' 完成明细（' + hits.length + '）', okText: '关闭', cancelText: '关闭',
+      body: hits.length
+        ? hits.map(x => `<div class="list-item"><div class="grow">${esc(x.task.title)}</div><span class="hint">${esc(x.project.name)}</span></div>`).join('')
+        : '<div class="empty">这天没有完成记录</div>'
+    });
+  }));
+
   const stPrj = root.querySelector('#stPrj');
   if (stPrj) stPrj.addEventListener('change', () => {
     onlyPrj = stPrj.value;
