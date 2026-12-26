@@ -247,6 +247,7 @@ function openPalette() {
   }
 
   function close() { box.hidden = true; }
+  box._close = close;
 
   input.oninput = () => paint(input.value);
   input.onkeydown = e => {
@@ -299,7 +300,11 @@ function boot() {
   $('#searchTrigger').addEventListener('click', openPalette);
   $('#backupBtn').addEventListener('click', backupModal);
   document.addEventListener('keydown', e => {
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k' && !e.shiftKey) { e.preventDefault(); openPalette(); }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k' && !e.shiftKey) {
+      e.preventDefault();
+      const pal = document.querySelector('#palette');
+      if (pal && !pal.hidden && pal._close) pal._close(); else openPalette();
+    }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
       const inEditor = document.querySelector('#mdCode');
       if (!inEditor) e.preventDefault();
