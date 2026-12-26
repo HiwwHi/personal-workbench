@@ -875,9 +875,9 @@ function mdToolbar() {
     <span class="sep"></span>
     ${b('列表', 'ul')}${b('编号', 'ol')}${b('任务', 'task')}${b('引用', 'quote')}
     <span class="sep"></span>
-    ${b('代码', 'code', 'Ctrl+E')}${b('代码块', 'fence')}${b('链接', 'link', 'Ctrl+K')}${b('表格', 'table')}
+    ${b('代码', 'code', 'Ctrl+E')}${b('代码块', 'fence')}${b('链接', 'link', 'Ctrl+K')}${b('表格', 'table')}${b('日期', 'date', '插入今天的日期')}
     <span class="sep"></span>
-    <span class="hint">Ctrl+S 保存</span>
+    <span class="hint">Ctrl+S / Ctrl+Enter 保存</span>
   `;
 }
 
@@ -949,6 +949,7 @@ function applyMarkdown(kind) {
     case 'fence': insert = '\n```\n' + (sel || 'code') + '\n```\n'; break;
     case 'link': insert = `[${sel || '文字'}](url)`; break;
     case 'table': insert = '\n| 项 | 说明 |\n| --- | --- |\n|  |  |\n'; break;
+    case 'date': insert = today(); break;
   }
   ta.value = ta.value.slice(0, s) + insert + ta.value.slice(e);
   ta.focus();
