@@ -31,7 +31,7 @@ jobs:
           cache: npm
 
       - name: Cache electron binary
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: .electron-cache
           key: electron-${{ hashFiles('package-lock.json') }}
